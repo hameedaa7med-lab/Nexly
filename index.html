@@ -970,13 +970,25 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3">
           <input id="newClassNameInput" type="text" placeholder="اسم الصف (مثال: Grade 8 - Section A)" class="sm:col-span-5 px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-purple-950 text-xs sm:text-sm focus:border-purple-600 focus:outline-none bg-white">
-          <select id="newClassBookSelect" class="sm:col-span-3 px-3 py-2.5 rounded-xl border-2 border-purple-300 font-extrabold text-purple-950 text-xs sm:text-sm focus:border-purple-600 focus:outline-none bg-white cursor-pointer">
+          <select id="newClassBookSelect" onchange="window.renderUnitSelectorUI('open')" class="sm:col-span-3 px-3 py-2.5 rounded-xl border-2 border-purple-300 font-extrabold text-purple-950 text-xs sm:text-sm focus:border-purple-600 focus:outline-none bg-white cursor-pointer">
             <option value="Impact1">📘 Impact 1</option>
             <option value="Impact2">📗 Impact 2</option>
             <option value="Impact3">📙 Impact 3</option>
           </select>
           <button type="button" id="createClassBtn" class="sm:col-span-2 btn-3d btn-3d-purple text-xs font-extrabold px-3 py-2.5 rounded-xl">+ إنشاء صف</button>
           <button type="button" onclick="window.addExistingClassCode()" class="sm:col-span-2 btn-3d btn-3d-slate text-xs font-extrabold px-3 py-2.5 rounded-xl">+ إضافة كود</button>
+        </div>
+
+        <!-- Unit Selector for Open Class Practice -->
+        <div class="bg-white/90 border border-purple-200 rounded-xl p-2.5 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <span class="text-[11px] font-black text-purple-900">📚 حدد الوحدات المطلوبة من المنهج (اختيار وحدة أو أكثر):</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="window.toggleAllUnitsSelection('open', true)" class="bg-purple-100 hover:bg-purple-200 text-purple-900 text-[10px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer">✅ تحديد الكل (1–8)</button>
+              <button type="button" onclick="window.toggleAllUnitsSelection('open', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer">🧹 مسح</button>
+            </div>
+          </div>
+          <div id="openClassUnitsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         </div>
 
         <div id="activeCodesContainer" class="flex flex-wrap gap-2.5"></div>
@@ -996,7 +1008,7 @@
           </div>
           <div class="sm:col-span-4">
             <label class="block text-[10px] font-black text-amber-950 mb-1">المنهج (Curriculum):</label>
-            <select id="challengeBookSelect" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 font-extrabold text-purple-950 text-xs bg-white cursor-pointer">
+            <select id="challengeBookSelect" onchange="window.renderUnitSelectorUI('challenge')" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 font-extrabold text-purple-950 text-xs bg-white cursor-pointer">
               <option value="Impact1">📘 Impact 1</option>
               <option value="Impact2">📗 Impact 2</option>
               <option value="Impact3">📙 Impact 3</option>
@@ -1011,6 +1023,18 @@
               <option value="B2">👑 B2 (Advanced)</option>
             </select>
           </div>
+        </div>
+
+        <!-- Unit Selector for Custom Challenge -->
+        <div class="bg-white/95 border border-amber-300 rounded-xl p-2.5 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <span class="text-[11px] font-black text-amber-950">📚 حدد الوحدات التي ستؤخذ منها أسئلة التحدي:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="window.toggleAllUnitsSelection('challenge', true)" class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer">✅ تحديد الكل (1–8)</button>
+              <button type="button" onclick="window.toggleAllUnitsSelection('challenge', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer">🧹 مسح</button>
+            </div>
+          </div>
+          <div id="challengeUnitsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         </div>
 
         <!-- Question Count per Skill -->
@@ -1368,6 +1392,38 @@
 
     /* Display Name Dictionaries (Initialized before buildQuestionBank) */
     var BOOK_DISPLAY_NAMES = { Impact1: "Impact 1", Impact2: "Impact 2", Impact3: "Impact 3" };
+    var BOOK_UNITS_CATALOG = {
+      Impact1: [
+        { num: 1, title: "Unit 1: Life in the City" },
+        { num: 2, title: "Unit 2: Amazing Jobs" },
+        { num: 3, title: "Unit 3: Secrets of the Dark" },
+        { num: 4, title: "Unit 4: Living Together" },
+        { num: 5, title: "Unit 5: What We Wear" },
+        { num: 6, title: "Unit 6: Mix and Mash" },
+        { num: 7, title: "Unit 7: Cool Apps & Gadgets" },
+        { num: 8, title: "Unit 8: Into the Past" }
+      ],
+      Impact2: [
+        { num: 1, title: "Unit 1: Colour Matters" },
+        { num: 2, title: "Unit 2: Feeling Good?" },
+        { num: 3, title: "Unit 3: Your Virtual Self" },
+        { num: 4, title: "Unit 4: Underwater Mysteries" },
+        { num: 5, title: "Unit 5: Life in the Extreme" },
+        { num: 6, title: "Unit 6: Going to Eat That?" },
+        { num: 7, title: "Unit 7: Art in the Open" },
+        { num: 8, title: "Unit 8: Don't Panic!" }
+      ],
+      Impact3: [
+        { num: 1, title: "Unit 1: Who Am I?" },
+        { num: 2, title: "Unit 2: Misunderstood Animals" },
+        { num: 3, title: "Unit 3: Everybody's Doing It!" },
+        { num: 4, title: "Unit 4: Fashion Footprints" },
+        { num: 5, title: "Unit 5: Flying High" },
+        { num: 6, title: "Unit 6: New Frontiers" },
+        { num: 7, title: "Unit 7: Visual Stories" },
+        { num: 8, title: "Unit 8: Why We Explore" }
+      ]
+    };
     var LEVEL_DISPLAY_NAMES = {
       A1: "A1 (Beginner)",
       A2: "A2 (Elementary)",
@@ -1387,6 +1443,25 @@
     }
     function getLevelDisplayName(l) {
       return (LEVEL_DISPLAY_NAMES && LEVEL_DISPLAY_NAMES[l]) || "A1 (Beginner)";
+    }
+    function extractUnitNumberFromLabel(label) {
+      var m = String(label || "").match(/Unit\s*(\d+)/i);
+      return m ? parseInt(m[1], 10) : 1;
+    }
+    function normalizeUnitsList(unitsArr) {
+      if (!Array.isArray(unitsArr) || unitsArr.length === 0) return [1, 2, 3, 4, 5, 6, 7, 8];
+      var valid = [];
+      unitsArr.forEach(function(u) {
+        var n = parseInt(u, 10);
+        if (n >= 1 && n <= 8 && valid.indexOf(n) === -1) valid.push(n);
+      });
+      valid.sort(function(a, b) { return a - b; });
+      return valid.length > 0 ? valid : [1, 2, 3, 4, 5, 6, 7, 8];
+    }
+    function formatUnitsSummary(unitsArr) {
+      var list = normalizeUnitsList(unitsArr);
+      if (list.length === 8) return "All Units (1–8)";
+      return "Units: " + list.join(", ");
     }
 
     /* ========================================================
@@ -1464,7 +1539,8 @@
           { w: "generation", h: "All people born around the same time", t: "Impact 1 • Unit 8", ic: "group" },
           { w: "sacrifice", h: "Giving up something valuable for others", t: "Impact 1 • Unit 8", ic: "brave" },
           { w: "industrial", h: "Relating to factories and manufacturing", t: "Impact 1 • Unit 8", ic: "factory" },
-          { w: "ecosystem", h: "All living things interacting in an environment", t: "Impact 1 • Unit 4", ic: "ecosystem" }
+          { w: "ecosystem", h: "All living things interacting in an environment", t: "Impact 1 • Unit 4", ic: "ecosystem" },
+          { w: "interactive", h: "Blending animation and digital user control", t: "Impact 1 • Unit 6", ic: "cartoon" }
         ]
       };
 
@@ -1498,7 +1574,8 @@
           { w: "colour", h: "Red, blue, green, yellow, or purple", t: "Impact 2 • Unit 1", ic: "purple" },
           { w: "explorer", h: "A scientist travelling to discover new places", t: "Impact 2 • Unit 4", ic: "explorer" },
           { w: "gadget", h: "A modern electronic tool or device", t: "Impact 2 • Unit 3", ic: "gadget" },
-          { w: "habitat", h: "The natural home of plants and animals", t: "Impact 2 • Unit 5", ic: "nature" }
+          { w: "habitat", h: "The natural home of plants and animals", t: "Impact 2 • Unit 5", ic: "nature" },
+          { w: "cheerful", h: "Bright and happy, like warm yellow colours", t: "Impact 2 • Unit 2", ic: "purple" }
         ],
         B1: [
           { w: "represent", h: "To stand for or symbolise an idea or brand", t: "Impact 2 • Unit 1", ic: "purple" },
@@ -1512,7 +1589,8 @@
           { w: "eruption", h: "When a volcano sends out ash and lava", t: "Impact 2 • Unit 4", ic: "volcano" },
           { w: "satellite", h: "Spacecraft orbiting Earth to collect data", t: "Impact 2 • Unit 5", ic: "satellite" },
           { w: "courage", h: "Being brave during a rescue mission", t: "Impact 2 • Unit 8", ic: "brave" },
-          { w: "factory", h: "Building where dyes and goods are produced", t: "Impact 2 • Unit 1", ic: "factory" }
+          { w: "factory", h: "Building where dyes and goods are produced", t: "Impact 2 • Unit 1", ic: "factory" },
+          { w: "energetic", h: "Full of active energy and positive mood", t: "Impact 2 • Unit 2", ic: "purple" }
         ],
         B2: [
           { w: "symbolise", h: "To represent a deeper cultural meaning", t: "Impact 2 • Unit 1", ic: "purple" },
@@ -1526,7 +1604,8 @@
           { w: "attraction", h: "A famous cultural place visited by many", t: "Impact 2 • Unit 7", ic: "sculpture" },
           { w: "evacuate", h: "To move people safely away from danger", t: "Impact 2 • Unit 8", ic: "rescue" },
           { w: "geothermal", h: "Heat energy coming from inside Earth", t: "Impact 2 • Unit 4", ic: "volcano" },
-          { w: "technology", h: "Modern digital tools and smart screens", t: "Impact 2 • Unit 3", ic: "screen" }
+          { w: "technology", h: "Modern digital tools and smart screens", t: "Impact 2 • Unit 3", ic: "screen" },
+          { w: "psychological", h: "Relating to human emotions and the mind", t: "Impact 2 • Unit 2", ic: "brain" }
         ]
       };
 
@@ -1708,46 +1787,46 @@
 
       var grammarPools = {
         Impact1: [
-          { q: "The modern skyscraper in Manama _________ surrounded by palm trees.", opt: ["is", "are", "am", "were"], h: "Singular subject 'skyscraper' takes 'is'", ic: "city" },
-          { q: "Underwater archaeologists _________ in flooded caves to study history.", opt: ["work", "works", "working", "is work"], h: "Plural subject 'archaeologists' takes base verb 'work'", ic: "explorer" },
-          { q: "Look! The fireflies _________ brightly in the dark right now.", opt: ["are glowing", "glows", "glowed", "is glowing"], h: "Present Continuous for actions happening right now", ic: "shadow" },
-          { q: "Communities _________ protect endangered lions and their habitats.", opt: ["must", "shouldn't", "aren't", "didn't"], h: "Use 'must' for strong obligation", ic: "lion" },
-          { q: "In Bahrain, women wear _________ embroidered thobs during festivals.", opt: ["traditional", "traditionally", "tradition", "traditions"], h: "Adjective 'traditional' describes the noun", ic: "scarf" },
-          { q: "This 3D animated film is _________ than the old black-and-white cartoon.", opt: ["more exciting", "most exciting", "excitinger", "as exciting"], h: "Comparative form 'more + adjective + than'", ic: "cartoon" },
-          { q: "Ten years from now, people _________ use outdated gadgets anymore.", opt: ["won't", "didn't", "weren't", "haven't"], h: "Future prediction with 'will / won't + base verb'", ic: "gadget" },
-          { q: "In the past, factory workers _________ long hours every day.", opt: ["worked", "work", "working", "are working"], h: "Past Simple '-ed' for completed past actions", ic: "factory" },
-          { q: "That gold-embroidered scarf belongs to Sara. It is _________ scarf.", opt: ["Sara's", "Saras", "Sara is", "Saras's"], h: "Possessive apostrophe + s ('Sara's')", ic: "scarf" },
-          { q: "There _________ many historic artefacts displayed in the museum.", opt: ["are", "is", "was", "has"], h: "Plural noun 'artefacts' takes 'There are'", ic: "museum" },
-          { q: "Green parks _________ cities cooler and cleaner for residents.", opt: ["make", "makes", "making", "is make"], h: "Plural subject 'parks' takes 'make'", ic: "nature" },
-          { q: "She _________ a camera to take photos of wild animals yesterday.", opt: ["used", "use", "using", "is use"], h: "Past Simple 'used' because of 'yesterday'", ic: "camera" }
+          { u: 1, q: "The modern skyscraper in Manama _________ surrounded by palm trees.", opt: ["is", "are", "am", "were"], h: "Singular subject 'skyscraper' takes 'is'", ic: "city" },
+          { u: 2, q: "Underwater archaeologists _________ in flooded caves to study history.", opt: ["work", "works", "working", "is work"], h: "Plural subject 'archaeologists' takes base verb 'work'", ic: "explorer" },
+          { u: 3, q: "Look! The fireflies _________ brightly in the dark right now.", opt: ["are glowing", "glows", "glowed", "is glowing"], h: "Present Continuous for actions happening right now", ic: "shadow" },
+          { u: 4, q: "Communities _________ protect endangered lions and their habitats.", opt: ["must", "shouldn't", "aren't", "didn't"], h: "Use 'must' for strong obligation", ic: "lion" },
+          { u: 5, q: "In Bahrain, women wear _________ embroidered thobs during festivals.", opt: ["traditional", "traditionally", "tradition", "traditions"], h: "Adjective 'traditional' describes the noun", ic: "scarf" },
+          { u: 6, q: "This 3D animated film is _________ than the old black-and-white cartoon.", opt: ["more exciting", "most exciting", "excitinger", "as exciting"], h: "Comparative form 'more + adjective + than'", ic: "cartoon" },
+          { u: 7, q: "Ten years from now, people _________ use outdated gadgets anymore.", opt: ["won't", "didn't", "weren't", "haven't"], h: "Future prediction with 'will / won't + base verb'", ic: "gadget" },
+          { u: 8, q: "In the past, factory workers _________ long hours every day.", opt: ["worked", "work", "working", "are working"], h: "Past Simple '-ed' for completed past actions", ic: "factory" },
+          { u: 5, q: "That gold-embroidered scarf belongs to Sara. It is _________ scarf.", opt: ["Sara's", "Saras", "Sara is", "Saras's"], h: "Possessive apostrophe + s ('Sara's')", ic: "scarf" },
+          { u: 8, q: "There _________ many historic artefacts displayed in the museum.", opt: ["are", "is", "was", "has"], h: "Plural noun 'artefacts' takes 'There are'", ic: "museum" },
+          { u: 1, q: "Green parks _________ cities cooler and cleaner for residents.", opt: ["make", "makes", "making", "is make"], h: "Plural subject 'parks' takes 'make'", ic: "nature" },
+          { u: 2, q: "She _________ a camera to take photos of wild animals yesterday.", opt: ["used", "use", "using", "is use"], h: "Past Simple 'used' because of 'yesterday'", ic: "camera" }
         ],
         Impact2: [
-          { q: "The brighter the colour of the frog, _________ it is to predators.", opt: ["the more dangerous", "more dangerous", "most dangerous", "the dangerous"], h: "Double comparative ('The + comparative..., the + comparative...')", ic: "lizard" },
-          { q: "Cheerful colours often make students _________ happier and calmer.", opt: ["feel", "to feel", "feeling", "felt"], h: "'make + object + base verb'", ic: "purple" },
-          { q: "Before GPS existed, sailors _________ navigate using the stars.", opt: ["used to", "use to", "are used to", "using to"], h: "'used to + base verb' for past habits", ic: "ocean" },
-          { q: "Marine scientists _________ several new species near the volcano recently.", opt: ["have discovered", "discovered yesterday", "are discover", "was discovering"], h: "Present Perfect for recent unspecified time", ic: "volcano" },
-          { q: "If shoppers buy curved carrots, supermarkets _________ less food.", opt: ["will waste", "wasted", "would have wasted", "wasting"], h: "First Conditional (If + Present Simple, will + verb)", ic: "carrot" },
-          { q: "While the artist _________ the mural, a crowd gathered to watch.", opt: ["was painting", "painted", "is painting", "has painted"], h: "Past Continuous interrupted by Past Simple", ic: "fashion" },
-          { q: "By the time the rescue team arrived, families _________ to safety.", opt: ["had evacuated", "evacuate", "are evacuating", "have evacuate"], h: "Past Perfect (had + past participle) for earlier past event", ic: "rescue" },
-          { q: "Blue is a calm colour _________ represents trust and peace.", opt: ["which", "who", "where", "when"], h: "Relative pronoun 'which' for things/colours", ic: "purple" },
-          { q: "You don't need _________ expensive equipment to start recycling.", opt: ["any", "many", "a few", "several"], h: "'any' with uncountable noun 'equipment' in negative sentences", ic: "nature" },
-          { q: "Amber Case asked teenagers _________ about their screen habits.", opt: ["to think", "think", "thinking", "thought"], h: "'ask + object + to-infinitive'", ic: "screen" },
-          { q: "Bahrain National Museum _________ visited by thousands of tourists every year.", opt: ["is", "are", "were", "have"], h: "Singular passive voice 'is visited'", ic: "museum" },
-          { q: "If a storm _________ tomorrow, boats will stay in the harbour.", opt: ["comes", "came", "will come", "coming"], h: "First Conditional: 'If + Present Simple'", ic: "ocean" }
+          { u: 2, q: "The brighter the colour of the frog, _________ it is to predators.", opt: ["the more dangerous", "more dangerous", "most dangerous", "the dangerous"], h: "Double comparative ('The + comparative..., the + comparative...')", ic: "lizard" },
+          { u: 2, q: "Cheerful colours often make students _________ happier and calmer.", opt: ["feel", "to feel", "feeling", "felt"], h: "'make + object + base verb'", ic: "purple" },
+          { u: 4, q: "Before GPS existed, sailors _________ navigate using the stars.", opt: ["used to", "use to", "are used to", "using to"], h: "'used to + base verb' for past habits", ic: "ocean" },
+          { u: 4, q: "Marine scientists _________ several new species near the volcano recently.", opt: ["have discovered", "discovered yesterday", "are discover", "was discovering"], h: "Present Perfect for recent unspecified time", ic: "volcano" },
+          { u: 6, q: "If shoppers buy curved carrots, supermarkets _________ less food.", opt: ["will waste", "wasted", "would have wasted", "wasting"], h: "First Conditional (If + Present Simple, will + verb)", ic: "carrot" },
+          { u: 7, q: "While the artist _________ the mural, a crowd gathered to watch.", opt: ["was painting", "painted", "is painting", "has painted"], h: "Past Continuous interrupted by Past Simple", ic: "fashion" },
+          { u: 8, q: "By the time the rescue team arrived, families _________ to safety.", opt: ["had evacuated", "evacuate", "are evacuating", "have evacuate"], h: "Past Perfect (had + past participle) for earlier past event", ic: "rescue" },
+          { u: 1, q: "Blue is a calm colour _________ represents trust and peace.", opt: ["which", "who", "where", "when"], h: "Relative pronoun 'which' for things/colours", ic: "purple" },
+          { u: 5, q: "Tiny extremophiles can survive _________ boiling heat and freezing ice.", opt: ["both", "either", "neither", "none"], h: "'both ... and' pairs two extreme conditions", ic: "lizard" },
+          { u: 3, q: "Amber Case asked teenagers _________ about their screen habits.", opt: ["to think", "think", "thinking", "thought"], h: "'ask + object + to-infinitive'", ic: "screen" },
+          { u: 7, q: "Bahrain National Museum _________ visited by thousands of tourists every year.", opt: ["is", "are", "were", "have"], h: "Singular passive voice 'is visited'", ic: "museum" },
+          { u: 8, q: "If a storm _________ tomorrow, boats will stay in the harbour.", opt: ["comes", "came", "will come", "coming"], h: "First Conditional: 'If + Present Simple'", ic: "ocean" }
         ],
         Impact3: [
-          { q: "It _________ me very happy when friends help each other in class!", opt: ["makes", "make", "making", "is make"], h: "Using 'It' for emphasis ('It makes me happy when...')", ic: "group" },
-          { q: "You enjoy learning about space satellites, _________?", opt: ["don't you?", "do you?", "aren't you?", "didn't you?"], h: "Question tag — positive Present Simple takes 'don't you?'", ic: "orbit" },
-          { q: "Gina just gasped! She _________ seen a huge spider on the web.", opt: ["must have", "can't to", "shouldn't have", "used to"], h: "Modal + have + past participle for past certainty", ic: "spider" },
-          { q: "Students are allowed _________ the science lab during clubs.", opt: ["to use", "use", "using", "used"], h: "'be allowed + to-infinitive'", ic: "brain" },
-          { q: "She brought her friend a gift to _________.", opt: ["cheer her up", "knock her over", "lock her out", "break her into"], h: "Separable phrasal verb meaning 'make someone happier'", ic: "group" },
-          { q: "Organic cotton _________ grown by farmers without toxic sprays.", opt: ["is", "are", "has", "were"], h: "Present passive voice (is/are + past participle)", ic: "cotton" },
-          { q: "Julia said that the portrait _________ her favourite painting.", opt: ["was", "is being", "will be", "has been"], h: "Reported speech backshifts 'is' to 'was'", ic: "camera" },
-          { q: "If a lizard _________ hunted by a hawk, it would hide under a rock.", opt: ["was", "is", "will be", "has been"], h: "Second Conditional (If + Past Simple, would + verb)", ic: "lizard" },
-          { q: "The pilot asked if he _________ test the new glider before noon.", opt: ["could", "can", "will", "may to"], h: "Reported question backshifts 'can' to 'could'", ic: "flight" },
-          { q: "There are _________ plastic bags in the sea; we must recycle more.", opt: ["too many", "too much", "enough of", "little"], h: "'too many' with countable plural nouns", ic: "ocean" },
-          { q: "Snakes are misunderstood reptiles _________ help control pests.", opt: ["that", "who", "where", "when"], h: "Relative pronoun 'that' for animals/things", ic: "snake" },
-          { q: "A rocket must travel very fast _________ reach Earth's orbit.", opt: ["to", "for", "so", "by"], h: "Infinitive of purpose ('to + base verb')", ic: "rocket" }
+          { u: 1, q: "It _________ me very happy when friends help each other in class!", opt: ["makes", "make", "making", "is make"], h: "Using 'It' for emphasis ('It makes me happy when...')", ic: "group" },
+          { u: 6, q: "You enjoy learning about space satellites, _________?", opt: ["don't you?", "do you?", "aren't you?", "didn't you?"], h: "Question tag — positive Present Simple takes 'don't you?'", ic: "orbit" },
+          { u: 2, q: "Gina just gasped! She _________ seen a huge spider on the web.", opt: ["must have", "can't to", "shouldn't have", "used to"], h: "Modal + have + past participle for past certainty", ic: "spider" },
+          { u: 3, q: "Students are allowed _________ the science lab during clubs.", opt: ["to use", "use", "using", "used"], h: "'be allowed + to-infinitive'", ic: "brain" },
+          { u: 1, q: "She brought her friend a gift to _________.", opt: ["cheer her up", "knock her over", "lock her out", "break her into"], h: "Separable phrasal verb meaning 'make someone happier'", ic: "group" },
+          { u: 4, q: "Organic cotton _________ grown by farmers without toxic sprays.", opt: ["is", "are", "has", "were"], h: "Present passive voice (is/are + past participle)", ic: "cotton" },
+          { u: 7, q: "Julia said that the portrait _________ her favourite painting.", opt: ["was", "is being", "will be", "has been"], h: "Reported speech backshifts 'is' to 'was'", ic: "camera" },
+          { u: 2, q: "If a lizard _________ hunted by a hawk, it would hide under a rock.", opt: ["was", "is", "will be", "has been"], h: "Second Conditional (If + Past Simple, would + verb)", ic: "lizard" },
+          { u: 5, q: "The pilot asked if he _________ test the new glider before noon.", opt: ["could", "can", "will", "may to"], h: "Reported question backshifts 'can' to 'could'", ic: "flight" },
+          { u: 4, q: "There are _________ plastic bags in the sea; we must recycle more.", opt: ["too many", "too much", "enough of", "little"], h: "'too many' with countable plural nouns", ic: "ocean" },
+          { u: 8, q: "Brave explorers _________ prepare carefully before entering deep caves.", opt: ["must", "shouldn't", "aren't", "didn't"], h: "Modal 'must' for essential safety preparation", ic: "explorer" },
+          { u: 6, q: "A rocket must travel very fast _________ reach Earth's orbit.", opt: ["to", "for", "so", "by"], h: "Infinitive of purpose ('to + base verb')", ic: "rocket" }
         ]
       };
 
@@ -1762,6 +1841,7 @@
           lArr.forEach(function(item, i) {
             bank[bookName][lvl].listen.push({
               id: bookName + "_" + lvl + "_L_" + (i + 1),
+              unit: extractUnitNumberFromLabel(item.t),
               word: item.w,
               hint: item.h,
               topic: item.t + " • " + lvl,
@@ -1773,6 +1853,7 @@
           rArr.forEach(function(rItem, r) {
             bank[bookName][lvl].reading.push({
               id: bookName + "_" + lvl + "_R_" + (r + 1),
+              unit: extractUnitNumberFromLabel(rItem.tit),
               title: rItem.tit,
               story: rItem.st,
               question: rItem.q,
@@ -1784,13 +1865,15 @@
           });
 
           gPool.forEach(function(gItem, g) {
+            var uNum = gItem.u || 1;
             bank[bookName][lvl].grammar.push({
               id: bookName + "_" + lvl + "_G_" + (g + 1),
+              unit: uNum,
               question: gItem.q,
               options: gItem.opt,
               correct: 0,
               hint: gItem.h,
-              topic: getBookDisplayName(bookName) + " Grammar • " + lvl,
+              topic: getBookDisplayName(bookName) + " • Unit " + uNum + " • " + lvl,
               iconName: gItem.ic || "story"
             });
           });
@@ -1812,9 +1895,15 @@
     var directModeParam = (urlParams.get('mode') || "").trim().toLowerCase();
     var directLevelParam = (urlParams.get('lvl') || "").trim().toUpperCase();
     var directClassNameParam = (urlParams.get('cname') || "").trim();
+    var directUnitsParam = (urlParams.get('units') || "").trim();
     var directQL = parseInt(urlParams.get('qL'), 10);
     var directQR = parseInt(urlParams.get('qR'), 10);
     var directQG = parseInt(urlParams.get('qG'), 10);
+
+    function parseUnitsParamString(rawStr) {
+      if (!rawStr) return [1, 2, 3, 4, 5, 6, 7, 8];
+      return normalizeUnitsList(rawStr.split(','));
+    }
 
     function detectBookFromCodePattern(code) {
       var c = (code || "").trim().toUpperCase();
@@ -1986,6 +2075,9 @@
       AppState.currentBook = targetBook;
       AppState.currentLevel = targetLevel;
       AppState.currentSkill = targetSkill;
+      if (constraints.lockedUnits) {
+        AppState.activeBatches = createEmptyBatchMap();
+      }
       return true;
     }
 
@@ -2045,6 +2137,7 @@
         practiceMode: (directModeParam === "challenge" || /^CH\d[-_]/.test(directCode)) ? "challenge" : "unlimited",
         lockedBook: null,
         lockedLevel: null,
+        lockedUnits: directUnitsParam ? parseUnitsParamString(directUnitsParam) : null,
         challengeTargets: {
           listen: !isNaN(directQL) ? Math.max(0, directQL) : 5,
           reading: !isNaN(directQR) ? Math.max(0, directQR) : 5,
@@ -2055,6 +2148,8 @@
       studentEntryMode: "code",
       selectedFreeBook: "Impact1",
       pendingDeleteCode: null,
+      selectedOpenUnits: [1, 2, 3, 4, 5, 6, 7, 8],
+      selectedChallengeUnits: [1, 2, 3, 4, 5, 6, 7, 8],
       currentBook: (directBookParam === "Impact1" || directBookParam === "Impact2" || directBookParam === "Impact3")
         ? directBookParam
         : (detectBookFromCodePattern(directCode) || "Impact1"),
@@ -2094,7 +2189,15 @@
 
     function getOrCreateSkillBatch(book, lvl, skill, forceNew) {
       var target = getSkillTargetCount(skill);
-      var pool = QUESTION_BANK[book][lvl][skill];
+      var rawPool = QUESTION_BANK[book][lvl][skill];
+      var allowedUnits = (AppState.user && Array.isArray(AppState.user.lockedUnits) && AppState.user.lockedUnits.length > 0)
+        ? AppState.user.lockedUnits
+        : null;
+      var pool = allowedUnits
+        ? rawPool.filter(function(item) { return allowedUnits.indexOf(item.unit || 1) !== -1; })
+        : rawPool;
+      if (!pool || pool.length === 0) pool = rawPool;
+
       if (forceNew || !AppState.activeBatches[book][lvl][skill] || AppState.activeBatches[book][lvl][skill].length === 0) {
         if (target === Infinity) {
           AppState.activeBatches[book][lvl][skill] = shuffleArrayCopy(pool);
@@ -2138,6 +2241,7 @@
             code: cleanCode,
             className: meta.className || cleanCode,
             book: meta.book || detectBookFromCodePattern(cleanCode) || "Impact1",
+            units: normalizeUnitsList(meta.units),
             mode: meta.mode || (/^CH\d[-_]/.test(cleanCode) ? "challenge" : "unlimited"),
             level: meta.level || "A1",
             qListen: typeof meta.qListen === "number" ? meta.qListen : 5,
@@ -2152,6 +2256,7 @@
             code: cleanCode,
             className: cleanCode,
             book: detectBookFromCodePattern(cleanCode) || "Impact1",
+            units: [1, 2, 3, 4, 5, 6, 7, 8],
             mode: /^CH\d[-_]/.test(cleanCode) ? "challenge" : "unlimited",
             level: "A1",
             qListen: 5,
@@ -2168,6 +2273,7 @@
           code: cleanCode,
           className: directClassNameParam || cleanCode,
           book: (directBookParam === "Impact1" || directBookParam === "Impact2" || directBookParam === "Impact3") ? directBookParam : (patternBook || "Impact1"),
+          units: parseUnitsParamString(directUnitsParam),
           mode: (directModeParam === "challenge" || /^CH\d[-_]/.test(cleanCode)) ? "challenge" : "unlimited",
           level: (directLevelParam === "A1" || directLevelParam === "A2" || directLevelParam === "B1" || directLevelParam === "B2") ? directLevelParam : "A1",
           qListen: !isNaN(directQL) ? Math.max(0, directQL) : 5,
@@ -2757,7 +2863,8 @@
       var lockBadge = document.getElementById('assignedCurriculumLockBadge');
       if (lockBadge) {
         if (AppState.user && AppState.user.lockedBook) {
-          lockBadge.innerText = "🔒 منهج الصف: " + getBookDisplayName(AppState.user.lockedBook);
+          var uSummary = formatUnitsSummary(AppState.user.lockedUnits);
+          lockBadge.innerText = "🔒 منهج الصف: " + getBookDisplayName(AppState.user.lockedBook) + " • " + uSummary;
           lockBadge.classList.remove('hidden');
           lockBadge.classList.add('inline-flex');
         } else {
@@ -3053,10 +3160,11 @@
       if (!hint) return;
       var info = findClassInfoByCode(code);
       if (info) {
+        var uText = formatUnitsSummary(info.units);
         if (info.mode === "challenge") {
-          hint.innerText = "🎯 تحدي مخصص (" + getBookDisplayName(info.book) + " • " + getLevelDisplayName(info.level) + ") • المعلم: " + info.teacherName;
+          hint.innerText = "🎯 تحدي مخصص (" + getBookDisplayName(info.book) + " • " + uText + " • " + getLevelDisplayName(info.level) + ") • المعلم: " + info.teacherName;
         } else {
-          hint.innerText = "♾️ صف مفتوح (" + getBookDisplayName(info.book) + ") • المعلم: " + info.teacherName;
+          hint.innerText = "♾️ صف مفتوح (" + getBookDisplayName(info.book) + " • " + uText + ") • المعلم: " + info.teacherName;
         }
         hint.classList.remove('hidden');
       } else {
@@ -3095,6 +3203,7 @@
         errEl.classList.add('hidden');
 
         var isChallenge = (classInfo.mode === "challenge");
+        var normalizedClassUnits = normalizeUnitsList(classInfo.units);
         AppState.user = {
           name: nameVal,
           gradeClass: classVal,
@@ -3104,6 +3213,7 @@
           practiceMode: isChallenge ? "challenge" : "unlimited",
           lockedBook: classInfo.book,
           lockedLevel: isChallenge ? classInfo.level : null,
+          lockedUnits: normalizedClassUnits,
           challengeTargets: {
             listen: classInfo.qListen,
             reading: classInfo.qReading,
@@ -3117,6 +3227,7 @@
           restoreStudentProgressIntoState(savedStu.data, {
             lockedBook: classInfo.book,
             lockedLevel: isChallenge ? classInfo.level : null,
+            lockedUnits: normalizedClassUnits,
             isChallenge: isChallenge,
             challengeTargets: AppState.user.challengeTargets
           });
@@ -3142,6 +3253,7 @@
           practiceMode: "unlimited",
           lockedBook: null,
           lockedLevel: null,
+          lockedUnits: null,
           challengeTargets: { listen: 5, reading: 5, grammar: 5 },
           teacherName: "T. Hameeda BuSakhar"
         };
@@ -3486,8 +3598,58 @@
         return;
       }
       document.getElementById('activeTeacherDisplayName').innerText = ws.displayName;
+      window.renderUnitSelectorUI('open');
+      window.renderUnitSelectorUI('challenge');
       renderTeacherPortalLists();
       document.getElementById('teacherModal').classList.remove('hidden');
+    };
+
+    window.renderUnitSelectorUI = function(scope) {
+      var isOpenScope = (scope === 'open');
+      var bookEl = document.getElementById(isOpenScope ? 'newClassBookSelect' : 'challengeBookSelect');
+      var gridEl = document.getElementById(isOpenScope ? 'openClassUnitsGrid' : 'challengeUnitsGrid');
+      if (!bookEl || !gridEl) return;
+
+      var book = bookEl.value || 'Impact1';
+      var selectedArr = isOpenScope ? AppState.selectedOpenUnits : AppState.selectedChallengeUnits;
+      var catalog = BOOK_UNITS_CATALOG[book] || BOOK_UNITS_CATALOG.Impact1;
+
+      gridEl.innerHTML = "";
+      catalog.forEach(function(uObj) {
+        var isChecked = selectedArr.indexOf(uObj.num) !== -1;
+        var btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = isChecked
+          ? "px-2.5 py-1.5 rounded-xl border-2 border-purple-600 bg-purple-600 text-white text-[10px] sm:text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+          : "px-2.5 py-1.5 rounded-xl border-2 border-purple-200 bg-purple-50/50 text-purple-900 hover:bg-purple-100/70 text-[10px] sm:text-[11px] font-bold text-left flex items-center gap-1.5 cursor-pointer transition";
+        btn.innerHTML = '<span>' + (isChecked ? '✅' : '⬜') + '</span><span class="truncate">' + uObj.title + '</span>';
+        btn.onclick = function() {
+          window.toggleSingleUnitSelection(scope, uObj.num);
+        };
+        gridEl.appendChild(btn);
+      });
+    };
+
+    window.toggleSingleUnitSelection = function(scope, unitNum) {
+      var arr = (scope === 'open') ? AppState.selectedOpenUnits : AppState.selectedChallengeUnits;
+      var idx = arr.indexOf(unitNum);
+      if (idx !== -1) {
+        arr.splice(idx, 1);
+      } else {
+        arr.push(unitNum);
+        arr.sort(function(a, b) { return a - b; });
+      }
+      window.renderUnitSelectorUI(scope);
+    };
+
+    window.toggleAllUnitsSelection = function(scope, selectAll) {
+      var nextArr = selectAll ? [1, 2, 3, 4, 5, 6, 7, 8] : [];
+      if (scope === 'open') {
+        AppState.selectedOpenUnits = nextArr;
+      } else {
+        AppState.selectedChallengeUnits = nextArr;
+      }
+      window.renderUnitSelectorUI(scope);
     };
 
     window.closeTeacherModal = function() {
@@ -3539,6 +3701,10 @@
       params.set('book', meta.book || 'Impact1');
       params.set('teacher', teacherName || 'T. Hameeda BuSakhar');
       if (meta.className) params.set('cname', meta.className);
+      var normalizedUnits = normalizeUnitsList(meta.units);
+      if (normalizedUnits.length < 8) {
+        params.set('units', normalizedUnits.join(','));
+      }
       if (meta.mode === 'challenge') {
         params.set('mode', 'challenge');
         params.set('lvl', meta.level || 'A1');
@@ -3578,6 +3744,11 @@
       createClassBtnEl.onclick = function() {
         var ws = getActiveTeacherWorkspace();
         if (!ws) return;
+        if (!AppState.selectedOpenUnits || AppState.selectedOpenUnits.length === 0) {
+          showToast("⚠️ يرجى تحديد وحدة واحدة على الأقل من المنهج!");
+          playGentleTryAgainTone();
+          return;
+        }
         var className = (document.getElementById('newClassNameInput').value || "").trim() || "Class Section";
         var book = document.getElementById('newClassBookSelect').value || "Impact1";
         var bookNum = book === "Impact2" ? "2" : (book === "Impact3" ? "3" : "1");
@@ -3591,6 +3762,7 @@
         ws.classDetails[code] = {
           className: className,
           book: book,
+          units: normalizeUnitsList(AppState.selectedOpenUnits),
           mode: "unlimited"
         };
         saveWorkspacesToStorage();
@@ -3626,6 +3798,7 @@
       ws.classDetails[cleanCode] = {
         className: cleanCode,
         book: detectBookFromCodePattern(cleanCode) || book,
+        units: normalizeUnitsList(AppState.selectedOpenUnits),
         mode: /^CH\d[-_]/.test(cleanCode) ? "challenge" : "unlimited"
       };
       saveWorkspacesToStorage();
@@ -3638,6 +3811,11 @@
     window.createCustomChallenge = function() {
       var ws = getActiveTeacherWorkspace();
       if (!ws) return;
+      if (!AppState.selectedChallengeUnits || AppState.selectedChallengeUnits.length === 0) {
+        showToast("⚠️ يرجى تحديد وحدة واحدة على الأقل لتحدي الشهادة!");
+        playGentleTryAgainTone();
+        return;
+      }
       var title = (document.getElementById('challengeTitleInput').value || "").trim() || "Certificate Challenge";
       var book = document.getElementById('challengeBookSelect').value || "Impact1";
       var lvl = document.getElementById('challengeLevelSelect').value || "A1";
@@ -3661,6 +3839,7 @@
       ws.classDetails[code] = {
         className: title,
         book: book,
+        units: normalizeUnitsList(AppState.selectedChallengeUnits),
         mode: "challenge",
         level: lvl,
         qListen: qL,
@@ -3727,15 +3906,17 @@
         };
 
         var card = document.createElement('div');
+        var unitsBadgeTxt = formatUnitsSummary(meta.units);
         if (meta.mode === "challenge") {
           chalCount++;
-          card.className = "bg-white border-2 border-amber-300 rounded-2xl p-3 flex flex-col gap-1.5 shadow-xs min-w-[235px]";
+          card.className = "bg-white border-2 border-amber-300 rounded-2xl p-3 flex flex-col gap-1.5 shadow-xs min-w-[240px]";
           card.innerHTML =
             '<div class="flex items-center justify-between gap-2">' +
               '<span class="font-mono text-xs font-black bg-amber-100 text-amber-950 px-2 py-0.5 rounded-lg">' + code + '</span>' +
               '<span class="text-[10px] font-black text-purple-800">' + getBookDisplayName(meta.book) + ' • ' + (meta.level || 'A1') + '</span>' +
             '</div>' +
             '<p class="text-xs font-extrabold text-purple-950 truncate">' + (meta.className || 'Challenge') + '</p>' +
+            '<p class="text-[10px] font-extrabold text-indigo-700">📚 ' + unitsBadgeTxt + '</p>' +
             '<p class="text-[10px] font-bold text-amber-900">🎧 ' + (meta.qListen || 0) + ' | 📖 ' + (meta.qReading || 0) + ' | 🧩 ' + (meta.qGrammar || 0) + ' أسئلة</p>' +
             '<div class="flex items-center gap-1.5 pt-1">' +
               '<button type="button" onclick="window.copyClassDirectLink(\'' + code + '\')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-xl cursor-pointer">🔗 نسخ الرابط</button>' +
@@ -3744,13 +3925,14 @@
           chalBox.appendChild(card);
         } else {
           openCount++;
-          card.className = "bg-white border-2 border-purple-200 rounded-2xl p-3 flex flex-col gap-1.5 shadow-xs min-w-[220px]";
+          card.className = "bg-white border-2 border-purple-200 rounded-2xl p-3 flex flex-col gap-1.5 shadow-xs min-w-[225px]";
           card.innerHTML =
             '<div class="flex items-center justify-between gap-2">' +
               '<span class="font-mono text-xs font-black bg-purple-100 text-purple-950 px-2 py-0.5 rounded-lg">' + code + '</span>' +
               '<span class="text-[10px] font-black text-indigo-800">' + getBookDisplayName(meta.book) + ' • ♾️</span>' +
             '</div>' +
             '<p class="text-xs font-extrabold text-purple-950 truncate">' + (meta.className || code) + '</p>' +
+            '<p class="text-[10px] font-extrabold text-indigo-700">📚 ' + unitsBadgeTxt + '</p>' +
             '<div class="flex items-center gap-1.5 pt-1">' +
               '<button type="button" onclick="window.copyClassDirectLink(\'' + code + '\')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-xl cursor-pointer">🔗 نسخ الرابط</button>' +
               '<button type="button" onclick="window.openDeleteClassModal(\'' + code + '\')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold py-1.5 px-2.5 rounded-xl cursor-pointer">🗑️</button>' +
