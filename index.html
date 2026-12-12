@@ -259,56 +259,118 @@
         </button>
       </div>
 
-      <!-- STUDENT LOGIN FORM -->
+      <!-- STUDENT LOGIN / SIGNUP / PASSWORD RECOVERY PANEL -->
       <div id="studentLoginPanel" class="space-y-3.5">
         <!-- Entry Mode Switcher (Class Code vs Free Practice) -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
           <button type="button" id="stuModeCodeBtn" onclick="window.switchStudentEntryMode('code')" class="py-2 px-2.5 rounded-lg text-xs font-black bg-white text-purple-900 shadow-2xs cursor-pointer">
-            🔑 بكود الصف (Class Code)
+            🔑 بكود / رابط المعلم
           </button>
           <button type="button" id="stuModeFreeBtn" onclick="window.switchStudentEntryMode('free')" class="py-2 px-2.5 rounded-lg text-xs font-black text-slate-600 hover:text-purple-900 cursor-pointer">
             🔓 دخول حر (No Code)
           </button>
         </div>
 
-        <div>
-          <label class="block text-xs font-black text-purple-950 mb-1">Student Full Name (الاسم الكامل):</label>
-          <input id="studentNameInput" type="text" placeholder="e.g. Ali Ahmed / Fatima Ali" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
-          <p class="mt-1.5 bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3 py-1.5 text-[11px] font-extrabold leading-relaxed">
-            🏅 <strong>ملاحظة هامة:</strong> اسمك الذي تكتبه هنا سيظهر رسمياً في شهادة الاجتياز الخاصة بك؛ لذا يرجى كتابته بشكل صحيح وكامل.
-          </p>
+        <!-- Student Auth Mode Tabs (Sign In vs First-Time Sign Up vs Forgot Password) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-purple-50 rounded-xl border border-purple-200">
+          <button type="button" id="sAuthTabSignup" onclick="window.switchStudentAuthMode('signup')" class="py-1.5 px-2 rounded-lg text-[11px] font-black bg-purple-700 text-white cursor-pointer">
+            ✨ تسجيل جديد
+          </button>
+          <button type="button" id="sAuthTabLogin" onclick="window.switchStudentAuthMode('login')" class="py-1.5 px-2 rounded-lg text-[11px] font-black text-purple-900 cursor-pointer">
+            🔑 دخول بحسابي
+          </button>
+          <button type="button" id="sAuthTabRecover" onclick="window.switchStudentAuthMode('recover')" class="py-1.5 px-2 rounded-lg text-[11px] font-black text-purple-900 cursor-pointer">
+            🔄 نسيت كلمة المرور
+          </button>
         </div>
 
-        <div>
-          <label class="block text-xs font-black text-purple-950 mb-1">Class / Section (الصف / الشعبة):</label>
-          <input id="studentClassInput" type="text" placeholder="e.g. Grade 8 - Section 2" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+        <!-- Student Mode 1: First-Time Sign Up (Name + Password + Email/Phone) -->
+        <div id="studentSignUpBox" class="space-y-3">
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1">Student Full Name (الاسم الكامل):</label>
+            <input id="studentNameInput" type="text" placeholder="e.g. Fatima Ali Ahmed" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+            <p class="mt-1 bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3 py-1 text-[11px] font-extrabold leading-relaxed">
+              🏅 <strong>ملاحظة هامة:</strong> اسمك الذي تكتبه هنا سيظهر رسمياً في شهادة الاجتياز الخاصة بك؛ لذا يرجى كتابته بشكل صحيح وكامل.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-black text-purple-950 mb-1">Password (كلمة المرور لحفظ تقدمك):</label>
+              <input id="studentSignupPasswordInput" type="password" placeholder="أنشئ كلمة مرور (4 أحرف+)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-purple-950 mb-1">Email or Phone (لاستعادة كلمة المرور):</label>
+              <input id="studentContactInput" type="text" placeholder="email@example.com أو 33xxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+            </div>
+          </div>
         </div>
 
-        <!-- Class Code Field -->
+        <!-- Student Mode 2: Returning Student Sign In (Name + Password) -->
+        <div id="studentSignInBox" class="hidden space-y-3">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] font-extrabold text-emerald-900">
+            👋 مرحباً بعودتك! أدخل اسمك المسجل وكلمة المرور لمواصلة تقدمك ومستواك دون تكرار.
+          </div>
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1">Registered Student Name (الاسم المسجل):</label>
+            <input id="studentReturningNameInput" type="text" placeholder="اكتب اسمك كما سجلته أول مرة" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1">Password (كلمة المرور):</label>
+            <input id="studentReturningPasswordInput" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Student Mode 3: Forgot Password Recovery -->
+        <div id="studentRecoverBox" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1">Registered Name, Email, or Phone (الاسم أو الإيميل أو رقم الهاتف):</label>
+            <input id="studentRecoverIdentifierInput" type="text" placeholder="أدخل الإيميل أو رقم الهاتف أو الاسم المسجل" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+          </div>
+          <button type="button" onclick="window.sendStudentRecoveryOtp()" class="btn-3d btn-3d-amber w-full py-2.5 px-4 rounded-xl font-chunky text-xs font-bold">
+            📩 إرسال كود استعادة كلمة المرور
+          </button>
+          <div id="studentRecoverOtpBox" class="hidden space-y-2.5 bg-purple-50 border-2 border-purple-300 rounded-2xl p-3">
+            <p class="text-[11px] font-black text-purple-900">كود التحقق المرسل (جاهز تلقائياً):</p>
+            <input id="studentRecoverOtpInput" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-center font-mono text-base font-black text-emerald-900 tracking-widest" />
+            <input id="studentRecoverNewPassInput" type="password" placeholder="أدخل كلمة المرور الجديدة (4 أحرف+)" class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-white text-sm font-bold" />
+            <button type="button" onclick="window.completeStudentPasswordReset()" class="btn-3d btn-3d-green w-full py-2.5 px-4 rounded-xl font-chunky text-xs font-bold">
+              ✅ تحديث كلمة المرور والدخول
+            </button>
+          </div>
+        </div>
+
+        <!-- Free Practice Only: Class / Section + Book Selection (Hidden when using Teacher Link/Code) -->
+        <div id="studentFreeOnlyFields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1">Class / Section (الصف / الشعبة):</label>
+            <input id="studentClassInput" type="text" placeholder="e.g. Grade 8 - Section 2" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 font-bold text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-purple-950 mb-1.5">اختر المنهج للتدريب الحر (Choose Curriculum):</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="window.selectFreePracticeBook('Impact1')" data-freebook="Impact1" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-600 bg-purple-600 text-white text-xs font-black cursor-pointer">📘 Impact 1</button>
+              <button type="button" onclick="window.selectFreePracticeBook('Impact2')" data-freebook="Impact2" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">📗 Impact 2</button>
+              <button type="button" onclick="window.selectFreePracticeBook('Impact3')" data-freebook="Impact3" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">📙 Impact 3</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Class Code Field (No Class/Section input needed because Teacher's link/code already assigns the class!) -->
         <div id="studentCodeFieldBox">
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-black text-purple-950">Class / Challenge Code (كود الصف من المعلم):</label>
-            <span class="text-[10px] font-black text-purple-600">Required</span>
+            <span id="assignedClassAutoPill" class="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">يُحدد الصف تلقائياً</span>
           </div>
           <input id="studentCodeInput" type="text" placeholder="e.g. NX-101" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-300 bg-purple-50/50 font-mono uppercase font-black text-sm text-purple-950 focus:border-purple-600 focus:outline-none" />
           <p id="directInviteNotice" class="hidden mt-1.5 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl px-3 py-1.5 text-[11px] font-extrabold">
-            🔗 تم تعبئة كود الصف تلقائياً من رابط المعلم! اكتب اسمك وصفك للبدء فوراً.
+            🔗 تم ربطك بصف المعلم تلقائياً من الرابط! أدخل بيانات حسابك فقط للبدء فوراً دون الحاجة لكتابة الصف.
           </p>
-        </div>
-
-        <!-- Free Practice Book Choice -->
-        <div id="studentFreeBookBox" class="hidden">
-          <label class="block text-xs font-black text-purple-950 mb-1.5">اختر المنهج للتدريب الحر (Choose Curriculum):</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="window.selectFreePracticeBook('Impact1')" data-freebook="Impact1" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-600 bg-purple-600 text-white text-xs font-black cursor-pointer">📘 Impact 1</button>
-            <button type="button" onclick="window.selectFreePracticeBook('Impact2')" data-freebook="Impact2" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">📗 Impact 2</button>
-            <button type="button" onclick="window.selectFreePracticeBook('Impact3')" data-freebook="Impact3" class="free-book-btn py-2 px-2 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">📙 Impact 3</button>
-          </div>
         </div>
 
         <p id="studentLoginError" class="hidden text-xs font-extrabold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 text-center"></p>
 
-        <button type="button" onclick="window.handleStudentLogin()" class="btn-3d btn-3d-green w-full py-3.5 px-6 rounded-2xl font-chunky text-base font-bold tracking-wide">
+        <button type="button" id="studentSubmitAuthBtn" onclick="window.handleStudentLogin()" class="btn-3d btn-3d-green w-full py-3.5 px-6 rounded-2xl font-chunky text-base font-bold tracking-wide">
           🚀 START QUEST (ابدأ التعلم)
         </button>
       </div>
@@ -466,32 +528,37 @@
       </div>
 
       <!-- Curriculum, Levels & Skills Navigation Strip -->
-      <div class="bg-purple-50/90 border-t border-purple-200/70">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 space-y-2">
-          <!-- Row 1: Curriculum (Impact 1, 2, 3) -->
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span class="text-[11px] font-black text-purple-900 uppercase tracking-wider mr-1">Curriculum:</span>
-            <button type="button" data-book="Impact1" onclick="window.selectCurriculumBook('Impact1')" class="keycap-book keycap-book-active px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
-              📘 Impact 1
-            </button>
-            <button type="button" data-book="Impact2" onclick="window.selectCurriculumBook('Impact2')" class="keycap-book px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
-              📗 Impact 2
-            </button>
-            <button type="button" data-book="Impact3" onclick="window.selectCurriculumBook('Impact3')" class="keycap-book px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
-              📙 Impact 3
-            </button>
+      <div class="bg-purple-50/90 border-t border-purple-200/80 px-3 sm:px-6 py-2.5">
+        <div class="max-w-5xl mx-auto space-y-2">
+          <!-- Row 1: Curriculum Selector (Impact 1 / 2 / 3) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span class="text-[11px] font-black text-purple-950 uppercase tracking-wider mr-1">Curriculum:</span>
+              <button type="button" data-book="Impact1" onclick="window.selectCurriculumBook('Impact1')" class="keycap-book keycap-book-active px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
+                📘 Impact 1
+              </button>
+              <button type="button" data-book="Impact2" onclick="window.selectCurriculumBook('Impact2')" class="keycap-book px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
+                📗 Impact 2
+              </button>
+              <button type="button" data-book="Impact3" onclick="window.selectCurriculumBook('Impact3')" class="keycap-book px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
+                📙 Impact 3
+              </button>
+              <span id="assignedCurriculumLockBadge" class="hidden items-center gap-1 bg-amber-100 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-xl text-[10px] font-black">
+                🔒 منهج الصف
+              </span>
+            </div>
 
-            <span id="assignedCurriculumLockBadge" class="hidden items-center gap-1 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-xl text-[11px] font-black shrink-0">
-              🔒 منهج الصف: Impact 1
-            </span>
-            <span id="placementResultHeaderBadge" class="hidden items-center gap-1 bg-amber-100 text-amber-950 border border-amber-300 px-3 py-1 rounded-xl text-[11px] font-black shrink-0">
+            <span id="placementResultHeaderBadge" class="hidden items-center gap-1 bg-emerald-100 text-emerald-950 border border-emerald-300 px-3 py-1 rounded-xl text-[11px] font-black">
               🧭 تحديد المستوى: A1
             </span>
           </div>
 
-          <!-- Row 2: Progressive Levels (A1 -> A2 -> B1 -> B2 Advanced) -->
+          <!-- Row 2: Progressive Levels (A0 Starter -> A1 -> A2 -> B1 -> B2 Advanced) -->
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span class="text-[11px] font-black text-indigo-950 uppercase tracking-wider mr-1">Levels:</span>
+            <button type="button" data-level="A0" onclick="window.selectDifficultyLevel('A0')" class="keycap-level px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
+              🌱 A0 (Starter)
+            </button>
             <button type="button" data-level="A1" onclick="window.selectDifficultyLevel('A1')" class="keycap-level keycap-level-active px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
               ⭐ A1 (Beginner)
             </button>
@@ -504,6 +571,9 @@
             <button type="button" data-level="B2" onclick="window.selectDifficultyLevel('B2')" class="keycap-level px-3 py-1 rounded-xl border-2 border-purple-200 bg-white text-purple-900 text-xs font-black cursor-pointer">
               👑 B2 (Advanced)
             </button>
+            <span id="autoProgressionLockNote" class="hidden items-center gap-1 bg-indigo-50 text-indigo-900 border border-indigo-200 px-2.5 py-1 rounded-xl text-[10px] font-black">
+              🔐 الترقية تلقائية عند الاجتياز
+            </span>
           </div>
 
           <!-- Row 3: Skills Tabs & Level Progress Counter -->
@@ -549,25 +619,25 @@
           </div>
         </div>
 
-        <!-- Answer-Matched Cartoon Illustration Container -->
-        <div id="questionIllustrationBox" class="w-full h-40 sm:h-48 rounded-3xl bg-gradient-to-br from-purple-50 via-indigo-50/70 to-sky-50 border-2 border-purple-200 flex items-center justify-center overflow-hidden relative shadow-inner">
-          <!-- Rendered dynamically via getExactCartoonSvg() -->
+        <!-- Realistic Photo Illustration Container -->
+        <div id="questionIllustrationBox" class="w-full h-48 sm:h-56 rounded-3xl bg-gradient-to-br from-purple-50 via-indigo-50/70 to-sky-50 border-2 border-purple-200 flex items-center justify-center overflow-hidden relative shadow-inner">
+          <!-- Rendered dynamically via getRealisticPhotoMarkup() -->
         </div>
 
         <!-- ACTIVITY 1: LISTEN & SPELL -->
         <div id="listenActivityContainer" class="space-y-4">
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="window.playCurrentAudio(0.90)" class="btn-3d btn-3d-purple py-3.5 px-4 rounded-2xl font-chunky text-sm sm:text-base font-bold flex items-center justify-center gap-2">
+            <button type="button" onclick="window.playCurrentAudio(0.88)" class="btn-3d btn-3d-purple py-3.5 px-4 rounded-2xl font-chunky text-sm sm:text-base font-bold flex items-center justify-center gap-2">
               <span>🔊</span><span>Listen (1.0x)</span>
             </button>
-            <button type="button" onclick="window.playCurrentAudio(0.55)" class="btn-3d btn-3d-amber py-3.5 px-4 rounded-2xl font-chunky text-sm sm:text-base font-bold flex items-center justify-center gap-2">
+            <button type="button" onclick="window.playCurrentAudio(0.58)" class="btn-3d btn-3d-amber py-3.5 px-4 rounded-2xl font-chunky text-sm sm:text-base font-bold flex items-center justify-center gap-2">
               <span>🐢</span><span>Slow (0.5x)</span>
             </button>
           </div>
 
-          <div class="bg-purple-50/90 border-2 border-purple-200 rounded-2xl p-3.5 text-center space-y-1">
-            <p class="font-extrabold text-purple-950 text-sm sm:text-base">Look at the picture, listen carefully, and spell the word (small letters):</p>
-            <p id="listenHintText" class="text-xs sm:text-sm font-bold text-purple-700">💡 Clue appears here</p>
+          <div class="bg-purple-50/95 border-2 border-purple-200 rounded-2xl p-4 text-center space-y-1.5">
+            <p class="font-extrabold text-purple-950 text-sm sm:text-base">Look at the real photo, listen carefully, and spell the word (small letters):</p>
+            <p id="listenHintText" class="text-[16px] sm:text-[17px] font-extrabold text-purple-900 leading-relaxed">💡 Clue appears here</p>
           </div>
 
           <!-- Interactive Letter Slots + Hidden Mobile/Desktop Input -->
@@ -588,14 +658,14 @@
 
         <!-- ACTIVITY 2 & 3: READING & GRAMMAR -->
         <div id="mcqActivityContainer" class="hidden space-y-4">
-          <div id="readingPassageBox" class="hidden bg-gradient-to-br from-purple-50 to-indigo-50/70 border-2 border-purple-200 rounded-2xl p-4 sm:p-5 space-y-2">
+          <div id="readingPassageBox" class="hidden bg-gradient-to-br from-purple-50 to-indigo-50/70 border-2 border-purple-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span id="readingStoryTitle" class="font-chunky text-sm sm:text-base font-bold text-purple-950">Story Title</span>
-              <button type="button" onclick="window.playCurrentAudio(0.92)" class="bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 px-3 py-1 rounded-xl text-xs font-black cursor-pointer">
+              <span id="readingStoryTitle" class="font-chunky text-base sm:text-lg font-bold text-purple-950">Story Title</span>
+              <button type="button" onclick="window.playCurrentAudio(0.88)" class="bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer">
                 🔊 Read Story
               </button>
             </div>
-            <p id="readingStoryBody" class="text-xs sm:text-sm font-bold text-purple-900 leading-relaxed"></p>
+            <p id="readingStoryBody" class="text-[16px] sm:text-[17px] font-bold text-purple-950 leading-relaxed"></p>
           </div>
 
           <p id="mcqQuestionPrompt" class="font-extrabold text-purple-950 text-base sm:text-lg leading-snug"></p>
@@ -745,6 +815,7 @@
             <div>
               <label class="block text-[11px] font-black text-amber-950 mb-1">المستوى:</label>
               <select id="newChallengeLevel" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-black">
+                <option value="A0">🌱 A0 (Starter)</option>
                 <option value="A1">⭐ A1 (Beginner)</option>
                 <option value="A2">⭐⭐ A2 (Elementary)</option>
                 <option value="B1">⭐⭐⭐ B1 (Intermediate)</option>
@@ -815,8 +886,8 @@
 
             <!-- Chart 2: Students Distribution by CEFR Level -->
             <div class="bg-white rounded-2xl border border-purple-200 p-3 shadow-2xs flex flex-col justify-between">
-              <p class="text-[11px] font-black text-indigo-900 mb-2">🎯 توزيع مستويات الطلبة (A1 – B2)</p>
-              <div id="chartLevelsDistribution" class="grid grid-cols-4 gap-1.5 items-end h-28 pt-3 px-1"></div>
+              <p class="text-[11px] font-black text-indigo-900 mb-2">🎯 توزيع مستويات الطلبة (A0 – B2)</p>
+              <div id="chartLevelsDistribution" class="grid grid-cols-5 gap-1.5 items-end h-28 pt-3 px-1"></div>
             </div>
 
             <!-- Chart 3: Student Growth & Progress Trajectory -->
@@ -946,19 +1017,19 @@
           <span id="placementDifficultyTag" class="bg-amber-50 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold">تقييم تفاعلي</span>
         </div>
 
-        <div id="placementVisualBox" class="w-full h-32 sm:h-36 rounded-2xl bg-gradient-to-br from-indigo-50 via-purple-50 to-violet-100 border-2 border-purple-200 flex items-center justify-center overflow-hidden relative"></div>
+        <div id="placementVisualBox" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-br from-indigo-50 via-purple-50 to-violet-100 border-2 border-purple-200 flex items-center justify-center overflow-hidden relative"></div>
 
         <!-- Diagnostic Listen UI -->
         <div id="placementListenBox" class="space-y-3">
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="window.playPlacementAudio(0.90)" class="btn-3d btn-3d-purple py-2.5 px-3 rounded-2xl font-chunky text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+            <button type="button" onclick="window.playPlacementAudio(0.88)" class="btn-3d btn-3d-purple py-2.5 px-3 rounded-2xl font-chunky text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
               <span>🔊</span><span>استمع للكلمة (1.0x)</span>
             </button>
-            <button type="button" onclick="window.playPlacementAudio(0.55)" class="btn-3d btn-3d-amber py-2.5 px-3 rounded-2xl font-chunky text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+            <button type="button" onclick="window.playPlacementAudio(0.58)" class="btn-3d btn-3d-amber py-2.5 px-3 rounded-2xl font-chunky text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
               <span>🐢</span><span>نطق بطيء (0.5x)</span>
             </button>
           </div>
-          <p id="placementListenHint" class="text-xs font-extrabold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl p-2.5 text-center"></p>
+          <p id="placementListenHint" class="text-[16px] font-extrabold text-purple-900 bg-purple-50 border border-purple-200 rounded-xl p-3 text-center leading-relaxed"></p>
           <div class="flex flex-col items-center gap-2">
             <input id="placementSpellingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="اكتب الكلمة هنا بالحروف الصغيرة..." class="w-full max-w-xs px-4 py-2.5 rounded-2xl border-2 border-purple-300 text-center font-chunky text-lg font-bold text-purple-950 focus:border-purple-600 focus:outline-none bg-purple-50/40" />
           </div>
@@ -966,7 +1037,7 @@
 
         <!-- Diagnostic Reading / Grammar UI -->
         <div id="placementMcqBox" class="hidden space-y-3">
-          <div id="placementPassageCard" class="hidden bg-purple-50/90 border border-purple-200 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-purple-900 leading-relaxed"></div>
+          <div id="placementPassageCard" class="hidden bg-purple-50/90 border border-purple-200 rounded-2xl p-4 text-[16px] font-bold text-purple-950 leading-relaxed"></div>
           <p id="placementMcqQuestion" class="font-extrabold text-purple-950 text-sm sm:text-base"></p>
           <div id="placementMcqOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -975,7 +1046,7 @@
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-purple-100">
           <button type="button" onclick="window.skipPlacementTestToDefault()" class="text-[11px] font-extrabold text-purple-500 hover:text-purple-800 px-2 py-1.5 cursor-pointer">
-            تخطي والبدء من A1 ➔
+            تخطي والبدء من A0 (التأسيسي) ➔
           </button>
           <button type="button" id="placementSubmitBtn" onclick="window.submitPlacementAnswer()" class="btn-3d btn-3d-green px-6 py-3 rounded-2xl font-chunky text-xs sm:text-sm font-bold">
             التالي ➔
@@ -1070,7 +1141,7 @@
        ======================================================== */
     var STORAGE_TEACHERS_KEY = "nexly_teachers_workspaces_v5";
     var STORAGE_STUDENTS_KEY = "nexly_student_profiles_v5";
-    var LEVEL_ORDER = ["A1", "A2", "B1", "B2"];
+    var LEVEL_ORDER = ["A0", "A1", "A2", "B1", "B2"];
     var SKILL_ORDER = ["listen", "reading", "grammar"];
 
     var BOOK_DISPLAY_NAMES = {
@@ -1080,6 +1151,7 @@
     };
 
     var LEVEL_DISPLAY_NAMES = {
+      A0: "A0 (Starter • التأسيسي)",
       A1: "A1 (Beginner)",
       A2: "A2 (Elementary)",
       B1: "B1 (Intermediate)",
@@ -1137,35 +1209,76 @@
     }
 
     /* ========================================================
-       2. ANSWER-MATCHED CARTOON SVG ILLUSTRATIONS LIBRARY
+       2. REALISTIC PHOTOGRAPHY LIBRARY (ANSWER-MATCHED PHOTOS)
        ======================================================== */
+    var REAL_PHOTO_URLS = {
+      spider: "https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=800&q=80",
+      snake: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=800&q=80",
+      satellite: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80",
+      beneficial: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=80",
+      ecosystem: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80",
+      skyscraper: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
+      flight: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
+      group: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+      story: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80",
+      brave: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80",
+      ocean: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+      museum: "https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=800&q=80",
+      embroidery: "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=800&q=80",
+      gadget: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+      lizard: "https://images.unsplash.com/photo-1504450874802-0ba2bcd9b5ae?auto=format&fit=crop&w=800&q=80",
+      grammar: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80",
+      cat: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
+      apple: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80",
+      sun: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+      school: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80",
+      water: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80"
+    };
+
     function getExactCartoonSvg(iconName) {
-      var scenes = {
-        spider: '<svg viewBox="0 0 260 140" class="w-60 h-36"><line x1="130" y1="0" x2="130" y2="46" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 3"/><ellipse cx="130" cy="78" rx="22" ry="18" fill="#5b21b6"/><circle cx="130" cy="56" r="13" fill="#7c3aed"/><circle cx="125" cy="54" r="3.5" fill="#fff"/><circle cx="135" cy="54" r="3.5" fill="#fff"/><circle cx="125" cy="54" r="1.6" fill="#1e1b4b"/><circle cx="135" cy="54" r="1.6" fill="#1e1b4b"/><path d="M125 61 Q130 65 135 61" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M110 68 Q88 54 78 68 M108 76 Q84 72 74 86 M110 84 Q88 88 80 102 M114 91 Q96 102 90 114" fill="none" stroke="#4c1d95" stroke-width="3.5" stroke-linecap="round"/><path d="M150 68 Q172 54 182 68 M152 76 Q176 72 186 86 M150 84 Q172 88 180 102 M146 91 Q164 102 170 114" fill="none" stroke="#4c1d95" stroke-width="3.5" stroke-linecap="round"/></svg>',
-        snake: '<svg viewBox="0 0 260 140" class="w-60 h-36"><ellipse cx="130" cy="116" rx="75" ry="10" fill="#bbf7d0"/><path d="M70 96 C90 66, 120 112, 145 82 C165 58, 185 75, 195 62" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round"/><circle cx="198" cy="58" r="11" fill="#15803d"/><circle cx="201" cy="55" r="2.8" fill="#fff"/><circle cx="202" cy="55" r="1.3" fill="#000"/><path d="M209 60 L221 57 M216 58 L221 63" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/></svg>',
-        satellite: '<svg viewBox="0 0 260 140" class="w-60 h-36"><rect x="18" y="14" width="224" height="112" rx="22" fill="#1e1b4b"/><circle cx="48" cy="34" r="2.5" fill="#fde047"/><circle cx="212" cy="38" r="3" fill="#fde047"/><circle cx="196" cy="102" r="2" fill="#fff"/><rect x="54" y="54" width="46" height="32" rx="4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><line x1="77" y1="54" x2="77" y2="86" stroke="#0284c7" stroke-width="2"/><rect x="160" y="54" width="46" height="32" rx="4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><line x1="183" y1="54" x2="183" y2="86" stroke="#0284c7" stroke-width="2"/><rect x="108" y="46" width="44" height="48" rx="10" fill="#a855f7" stroke="#f3e8ff" stroke-width="2.5"/><circle cx="130" cy="70" r="10" fill="#facc15"/><path d="M122 100 Q130 112 138 100" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/></svg>',
-        beneficial: '<svg viewBox="0 0 260 140" class="w-60 h-36"><path d="M130 22 L175 38 V72 C175 98 152 114 130 122 C108 114 85 98 85 72 V38 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="4"/><path d="M130 96 V64" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><path d="M130 74 Q112 60 108 74 Q116 84 130 78" fill="#22c55e"/><path d="M130 68 Q148 54 152 68 Q144 78 130 72" fill="#4ade80"/><circle cx="164" cy="40" r="12" fill="#16a34a"/><path d="M159 40 L163 44 L170 36" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
-        ecosystem: '<svg viewBox="0 0 260 140" class="w-60 h-36"><circle cx="130" cy="70" r="44" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="8 5"/><circle cx="130" cy="26" r="15" fill="#fde047" stroke="#eab308" stroke-width="2"/><circle cx="88" cy="92" r="16" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/><text x="88" y="97" text-anchor="middle" font-size="16">🌿</text><circle cx="172" cy="92" r="16" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><text x="172" y="97" text-anchor="middle" font-size="16">🐝</text></svg>',
-        skyscraper: '<svg viewBox="0 0 260 140" class="w-60 h-36"><ellipse cx="130" cy="122" rx="95" ry="8" fill="#cbd5e1"/><rect x="78" y="42" width="38" height="78" rx="4" fill="#6366f1"/><rect x="122" y="18" width="44" height="102" rx="4" fill="#4f46e5"/><polygon points="144,6 138,18 150,18" fill="#facc15"/><rect x="172" y="54" width="32" height="66" rx="4" fill="#818cf8"/><rect x="130" y="28" width="10" height="10" fill="#fef08a"/><rect x="148" y="28" width="10" height="10" fill="#fef08a"/><rect x="130" y="46" width="10" height="10" fill="#fef08a"/><rect x="148" y="46" width="10" height="10" fill="#fef08a"/><rect x="86" y="52" width="8" height="8" fill="#fef08a"/><rect x="100" y="52" width="8" height="8" fill="#fef08a"/></svg>',
-        flight: '<svg viewBox="0 0 260 140" class="w-60 h-36"><circle cx="62" cy="36" r="16" fill="#fde047"/><path d="M56 96 Q110 88 184 56" fill="none" stroke="#93c5fd" stroke-width="3" stroke-dasharray="6 4"/><path d="M135 66 L196 46 L184 62 L194 74 L135 66 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><polygon points="154,60 140,42 166,55" fill="#60a5fa"/><polygon points="154,68 144,86 168,70" fill="#2563eb"/></svg>',
-        group: '<svg viewBox="0 0 260 140" class="w-60 h-36"><circle cx="88" cy="54" r="14" fill="#fde68a"/><path d="M68 104 C68 82 108 82 108 104" fill="#8b5cf6"/><circle cx="130" cy="48" r="16" fill="#fed7aa"/><path d="M106 106 C106 80 154 80 154 106" fill="#10b981"/><circle cx="172" cy="54" r="14" fill="#fde68a"/><path d="M152 104 C152 82 192 82 192 104" fill="#3b82f6"/></svg>',
-        story: '<svg viewBox="0 0 260 140" class="w-60 h-36"><path d="M56 36 Q93 28 130 40 Q167 28 204 36 V106 Q167 98 130 110 Q93 98 56 106 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="3.5"/><line x1="130" y1="40" x2="130" y2="110" stroke="#7c3aed" stroke-width="3"/><line x1="72" y1="54" x2="116" y2="56" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/><line x1="72" y1="68" x2="116" y2="70" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/><line x1="144" y1="56" x2="188" y2="54" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/><text x="166" y="84" text-anchor="middle" font-size="18">✨</text></svg>',
-        brave: '<svg viewBox="0 0 260 140" class="w-60 h-36"><circle cx="130" cy="64" r="32" fill="#facc15" stroke="#d97706" stroke-width="4"/><polygon points="130,42 136,56 151,58 140,68 143,83 130,75 117,83 120,68 109,58 124,56" fill="#ffffff"/><path d="M112 92 L102 122 L122 112 L130 122 L138 112 L158 122 L148 92" fill="#ef4444"/></svg>',
-        ocean: '<svg viewBox="0 0 260 140" class="w-60 h-36"><rect x="26" y="20" width="208" height="100" rx="20" fill="#0284c7"/><path d="M26 52 Q58 42 90 52 T154 52 T234 52" fill="none" stroke="#bae6fd" stroke-width="3"/><ellipse cx="122" cy="82" rx="24" ry="12" fill="#facc15"/><polygon points="144,82 162,70 162,94" fill="#f59e0b"/><circle cx="110" cy="79" r="2.5" fill="#1e1b4b"/><circle cx="182" cy="64" r="5" fill="#e0f2fe" opacity="0.8"/></svg>',
-        museum: '<svg viewBox="0 0 260 140" class="w-60 h-36"><polygon points="130,20 56,52 204,52" fill="#d97706"/><rect x="64" y="52" width="132" height="10" fill="#fbbf24"/><rect x="74" y="62" width="14" height="46" fill="#fef3c7"/><rect x="106" y="62" width="14" height="46" fill="#fef3c7"/><rect x="140" y="62" width="14" height="46" fill="#fef3c7"/><rect x="172" y="62" width="14" height="46" fill="#fef3c7"/><rect x="54" y="108" width="152" height="12" rx="3" fill="#92400e"/></svg>',
-        embroidery: '<svg viewBox="0 0 260 140" class="w-60 h-36"><circle cx="130" cy="70" r="42" fill="#fef3c7" stroke="#b45309" stroke-width="5"/><path d="M108 70 Q130 42 152 70 Q130 98 108 70 Z" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="4 3"/><circle cx="130" cy="70" r="8" fill="#eab308"/><line x1="158" y1="34" x2="186" y2="18" stroke="#64748b" stroke-width="3" stroke-linecap="round"/></svg>',
-        gadget: '<svg viewBox="0 0 260 140" class="w-60 h-36"><rect x="96" y="20" width="68" height="100" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="3"/><rect x="103" y="30" width="54" height="76" rx="8" fill="#38bdf8"/><circle cx="130" cy="68" r="14" fill="#ffffff"/><path d="M124 68 L128 72 L137 63" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>',
-        lizard: '<svg viewBox="0 0 260 140" class="w-60 h-36"><ellipse cx="130" cy="116" rx="82" ry="9" fill="#fde68a"/><ellipse cx="130" cy="84" rx="34" ry="15" fill="#d97706"/><circle cx="166" cy="78" r="12" fill="#b45309"/><polygon points="160,68 156,56 165,66" fill="#fef3c7"/><polygon points="170,68 174,56 166,66" fill="#fef3c7"/><path d="M96 86 Q68 92 56 76" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><circle cx="170" cy="76" r="2.5" fill="#fff"/></svg>',
-        grammar: '<svg viewBox="0 0 260 140" class="w-60 h-36"><rect x="64" y="34" width="60" height="34" rx="10" fill="#8b5cf6"/><text x="94" y="56" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">VERB</text><rect x="136" y="34" width="60" height="34" rx="10" fill="#10b981"/><text x="166" y="56" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">RULE</text><rect x="88" y="76" width="84" height="32" rx="10" fill="#f59e0b"/><text x="130" y="97" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">ENGLISH ✨</text></svg>'
-      };
-      return scenes[iconName] || scenes.story;
+      var photoUrl = REAL_PHOTO_URLS[iconName] || REAL_PHOTO_URLS.story;
+      var fallbackUrl = "https://placehold.co/800x420/ede9fe/3b0764?text=" + encodeURIComponent((iconName || "English").toUpperCase());
+      return (
+        '<img src="' + photoUrl + '" alt="' + (iconName || 'Visual clue') + '" ' +
+        'onerror="this.onerror=null;this.src=\'' + fallbackUrl + '\';" ' +
+        'class="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105" />' +
+        '<div class="absolute inset-0 bg-gradient-to-t from-purple-950/35 via-transparent to-transparent pointer-events-none"></div>'
+      );
     }
 
     /* ========================================================
-       3. CURATED QUESTION BANK (IMPACT 1, 2, 3 • BAHRAIN EDITION)
+       3. CURATED QUESTION BANK (A0 STARTER + IMPACT 1, 2, 3)
        ======================================================== */
+    var STARTER_A0_BANK = {
+      listen: [
+        { id: "a0_l1", unit: 1, word: "cat", hint: "A small furry pet that says meow", iconName: "cat" },
+        { id: "a0_l2", unit: 1, word: "sun", hint: "The bright warm star in the daytime sky", iconName: "sun" },
+        { id: "a0_l3", unit: 1, word: "book", hint: "Pages with words and pictures that we read", iconName: "story" },
+        { id: "a0_l4", unit: 1, word: "fish", hint: "An animal that swims in water and the sea", iconName: "ocean" },
+        { id: "a0_l5", unit: 1, word: "tree", hint: "A tall green plant with leaves and branches", iconName: "ecosystem" },
+        { id: "a0_l6", unit: 1, word: "apple", hint: "A sweet red or green fruit we eat", iconName: "apple" },
+        { id: "a0_l7", unit: 1, word: "water", hint: "Clear liquid we drink every day to stay healthy", iconName: "water" },
+        { id: "a0_l8", unit: 1, word: "school", hint: "The place where students go to learn and read", iconName: "school" }
+      ],
+      reading: [
+        { id: "a0_r1", unit: 1, title: "My Red Apple", story: "Sara has a big red apple. She eats the apple at school. It is sweet and fresh.", question: "What colour is Sara's apple?", options: ["Red", "Blue", "Black", "Yellow"], correct: 0, iconName: "apple" },
+        { id: "a0_r2", unit: 1, title: "A Cute Cat", story: "Ali has a small cat. The cat likes to sleep on a soft mat and drink milk.", question: "What does Ali's cat like to drink?", options: ["Milk", "Hot tea", "Lemon juice", "Coffee"], correct: 0, iconName: "cat" },
+        { id: "a0_r3", unit: 1, title: "The Bright Sun", story: "Today the sun is bright in the blue sky. Birds fly over the green trees.", question: "Where are the birds flying?", options: ["Over the green trees", "Under the bed", "Inside a box", "In a car"], correct: 0, iconName: "sun" },
+        { id: "a0_r4", unit: 1, title: "I Like Books", story: "Noor goes to school every morning. She likes to read fun story books with her friends.", question: "What does Noor like to read?", options: ["Fun story books", "Old maps", "Street signs", "Bus tickets"], correct: 0, iconName: "story" },
+        { id: "a0_r5", unit: 1, title: "Fish in the Sea", story: "Look at the blue water! Many small fish swim together in the clean sea.", question: "Where do the small fish swim?", options: ["In the clean sea", "On the grass", "In the clouds", "On the road"], correct: 0, iconName: "ocean" }
+      ],
+      grammar: [
+        { id: "a0_g1", unit: 1, question: "I ___ a happy student.", options: ["am", "is", "are", "be"], correct: 0, iconName: "school" },
+        { id: "a0_g2", unit: 1, question: "She ___ a red apple in her bag.", options: ["has", "have", "are", "am"], correct: 0, iconName: "apple" },
+        { id: "a0_g3", unit: 1, question: "The cat ___ sleeping on the mat.", options: ["is", "are", "am", "were"], correct: 0, iconName: "cat" },
+        { id: "a0_g4", unit: 1, question: "We ___ to school every day.", options: ["go", "goes", "going", "gone"], correct: 0, iconName: "school" },
+        { id: "a0_g5", unit: 1, question: "There is ___ book on the desk.", options: ["a", "an", "two", "are"], correct: 0, iconName: "story" }
+      ]
+    };
+
     var QUESTION_BANK = {
       Impact1: {
+        A0: STARTER_A0_BANK,
         A1: {
           listen: [
             { id: "i1_a1_l1", unit: 1, word: "city", hint: "A large place with tall buildings, parks, and shops", iconName: "skyscraper" },
@@ -1251,6 +1364,7 @@
       },
 
       Impact2: {
+        A0: STARTER_A0_BANK,
         A1: {
           listen: [
             { id: "i2_a1_l1", unit: 1, word: "colour", hint: "Red, blue, yellow, and green are bright examples of this", iconName: "story" },
@@ -1323,6 +1437,7 @@
       },
 
       Impact3: {
+        A0: STARTER_A0_BANK,
         A1: {
           listen: [
             { id: "i3_a1_l1", unit: 2, word: "spider", hint: "An eight-legged creature that catches pests in a web", iconName: "spider" },
@@ -1679,11 +1794,11 @@
       }
 
       var used = [];
-      var q1 = Object.assign({ skill: "listen", tier: "A1", weight: 1 }, pickFromPool("A1", "listen", used));
+      var q1 = Object.assign({ skill: "listen", tier: "A0", weight: 1 }, pickFromPool("A0", "listen", used));
       var q2 = Object.assign({ skill: "listen", tier: "B1", weight: 2 }, pickFromPool("B1", "listen", used));
-      var q3 = Object.assign({ skill: "reading", tier: "A1", weight: 1 }, pickFromPool("A1", "reading", used));
+      var q3 = Object.assign({ skill: "reading", tier: "A0", weight: 1 }, pickFromPool("A0", "reading", used));
       var q4 = Object.assign({ skill: "reading", tier: "B1", weight: 2 }, pickFromPool("B1", "reading", used));
-      var q5 = Object.assign({ skill: "grammar", tier: "A1", weight: 1 }, pickFromPool("A1", "grammar", used));
+      var q5 = Object.assign({ skill: "grammar", tier: "A0", weight: 1 }, pickFromPool("A0", "grammar", used));
       var q6 = Object.assign({ skill: "grammar", tier: "B1", weight: 2 }, pickFromPool("B1", "grammar", used));
       return [q1, q2, q3, q4, q5, q6];
     }
@@ -1738,12 +1853,12 @@
         grammar: "🧩 3/3 مهارة القواعد اللغوية (Grammar)"
       };
       document.getElementById('placementSkillTag').innerText = skillTitleMap[q.skill] || "تحديد المستوى";
-      document.getElementById('placementDifficultyTag').innerText = (q.tier === "A1") ? "المرحلة التأسيسية" : "المرحلة المتقدمة";
+      document.getElementById('placementDifficultyTag').innerText = (q.tier === "A0") ? "المرحلة التأسيسية الأساسية" : "المرحلة المتقدمة";
 
       var visBox = document.getElementById('placementVisualBox');
       if (visBox) {
         visBox.innerHTML = getExactCartoonSvg(q.iconName || 'story') +
-          '<span class="absolute bottom-2 right-3 bg-white/95 text-purple-950 border border-purple-200 px-2.5 py-0.5 rounded-lg text-[10px] font-black">' +
+          '<span class="absolute bottom-2 right-3 bg-white/95 text-purple-950 border border-purple-200 px-2.5 py-0.5 rounded-lg text-[10px] font-black shadow">' +
           getBookDisplayName(AppState.currentBook) + ' • Placement</span>';
       }
 
@@ -1762,7 +1877,7 @@
         var spInp = document.getElementById('placementSpellingInput');
         spInp.value = "";
         setTimeout(function() { spInp.focus(); }, 120);
-        window.playPlacementAudio(0.90);
+        setTimeout(function() { window.playPlacementAudio(0.88); }, 180);
       } else {
         listenBox.classList.add('hidden');
         mcqBox.classList.remove('hidden');
@@ -1857,25 +1972,31 @@
       var sess = AppState.placementSession;
       if (!sess) return;
       var pts = sess.weightedPoints;
-      var assignedLevel = "A1";
+      var assignedLevel = "A0";
       var coachMsg = "";
 
       if (pts >= 8) {
         assignedLevel = "B2";
-        coachMsg = "ما شاء الله! أظهرت إتقاناً متقدماً في الاستماع والقراءة والقواعد، لذا تم وضعك في المستوى المتقدم (B2) لتتألق أكثر!";
+        coachMsg = "ما شاء الله! أظهرت إتقاناً متقدماً في الاستماع والقراءة والقواعد، لذا تم وضعك في المستوى المتقدم (B2) للتعمق في المنهج!";
       } else if (pts >= 6) {
         assignedLevel = "B1";
         coachMsg = "أداء رائع ومتوازن! تم تحديد مستواك عند (B1 Intermediate) لتبني على مهاراتك القوية.";
-      } else if (pts >= 3) {
+      } else if (pts >= 4) {
         assignedLevel = "A2";
         coachMsg = "بداية قوية وموفقة! تم تحديد مستواك عند (A2 Elementary) لتطوير مفرداتك وقواعدك بثقة.";
-      } else {
+      } else if (pts >= 2) {
         assignedLevel = "A1";
-        coachMsg = "أهلاً بك في رحلة التعلم! سنبدأ معك من المستوى التأسيسي (A1 Beginner) خطوة بخطوة لبناء أساس متين.";
+        coachMsg = "بداية جيدة! تم وضعك في المستوى (A1 Beginner) للتدرب على أساسيات المنهج تدريجياً.";
+      } else {
+        assignedLevel = "A0";
+        coachMsg = "أهلاً بك في رحلة التعلم! سنبدأ معك من المستوى التأسيسي المبسط جداً (A0 Starter) بكلمات وقصص سهلة لبناء ثقتك خطوة بخطوة!";
       }
 
       AppState.placementCompleted = true;
       AppState.placementInitialLevel = assignedLevel;
+      if (AppState.user && AppState.user.entryMode === 'code') {
+        AppState.user.lockedLevel = assignedLevel;
+      }
       AppState.placementScores = {
         listen: sess.scores.listen,
         reading: sess.scores.reading,
@@ -1918,15 +2039,19 @@
 
     window.skipPlacementTestToDefault = function() {
       AppState.placementCompleted = true;
-      AppState.placementInitialLevel = AppState.currentLevel || "A1";
+      AppState.placementInitialLevel = "A0";
+      AppState.currentLevel = "A0";
+      if (AppState.user && AppState.user.entryMode === 'code') {
+        AppState.user.lockedLevel = "A0";
+      }
       AppState.growthHistory.push({
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        level: AppState.currentLevel || "A1",
+        level: "A0",
         xp: AppState.xp,
-        note: "Started at " + (AppState.currentLevel || "A1")
+        note: "Started at A0 Starter"
       });
       document.getElementById('placementTestModal').classList.add('hidden');
-      applyActiveBookAndLevelUI(AppState.currentBook, AppState.currentLevel);
+      applyActiveBookAndLevelUI(AppState.currentBook, "A0");
       updateTopMetrics();
       saveCurrentStudentProgress();
       updateEnrolledStudentScore();
@@ -1934,9 +2059,10 @@
     };
 
     /* ========================================================
-       6. SOUND EFFECTS & UK/US PRONUNCIATION ENGINE
+       6. SOUND EFFECTS & CLEAR HUMAN PRONUNCIATION ENGINE
        ======================================================== */
     var audioCtx = null;
+    window._activeUtterance = null;
     function getAudioContext() {
       if (!audioCtx) {
         var AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2012,21 +2138,37 @@
       try {
         if (!('speechSynthesis' in window) || !text) return;
         window.speechSynthesis.cancel();
-        var utter = new SpeechSynthesisUtterance(text);
-        var targetLang = (AppState.voiceAccent === 'US') ? 'en-US' : 'en-GB';
-        utter.lang = targetLang;
-        utter.rate = rate || 0.90;
-        utter.pitch = 1.02;
-        var voices = window.speechSynthesis.getVoices() || [];
-        var chosenVoice = voices.find(function(v) {
-          return v.lang && v.lang.toLowerCase().indexOf(targetLang.toLowerCase()) === 0 && /natural|google|daniel|serena|kate|libby|jenny|aria/i.test(v.name);
-        }) || voices.find(function(v) {
-          return v.lang && v.lang.toLowerCase().indexOf(targetLang.toLowerCase()) === 0;
-        }) || voices.find(function(v) {
-          return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
-        });
-        if (chosenVoice) utter.voice = chosenVoice;
-        window.speechSynthesis.speak(utter);
+        var cleanText = String(text).trim();
+        if (!cleanText) return;
+
+        setTimeout(function() {
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+            var utter = new SpeechSynthesisUtterance(cleanText);
+            window._activeUtterance = utter;
+            var targetLang = (AppState.voiceAccent === 'US') ? 'en-US' : 'en-GB';
+            utter.lang = targetLang;
+            utter.rate = rate || 0.88;
+            utter.pitch = 1.0;
+            utter.volume = 1.0;
+
+            var voices = window.speechSynthesis.getVoices() || [];
+            var chosenVoice = voices.find(function(v) {
+              return v.lang && v.lang.toLowerCase().indexOf(targetLang.toLowerCase()) === 0 && /natural|google|daniel|serena|kate|libby|jenny|aria|samantha/i.test(v.name);
+            }) || voices.find(function(v) {
+              return v.lang && v.lang.toLowerCase().indexOf(targetLang.toLowerCase()) === 0;
+            }) || voices.find(function(v) {
+              return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
+            });
+
+            if (chosenVoice) utter.voice = chosenVoice;
+            utter.onend = function() { window._activeUtterance = null; };
+            utter.onerror = function() { window._activeUtterance = null; };
+            window.speechSynthesis.speak(utter);
+          } catch (innerErr) {}
+        }, 70);
       } catch (e) {}
     }
 
@@ -2036,16 +2178,16 @@
       if (btn) {
         btn.innerText = (AppState.voiceAccent === 'UK') ? '🇬🇧 UK Voice' : '🇺🇸 US Voice';
       }
-      speakHumanEnglish(AppState.voiceAccent === 'UK' ? 'British English voice' : 'American English voice', 0.95);
+      speakHumanEnglish(AppState.voiceAccent === 'UK' ? 'British English voice' : 'American English voice', 0.90);
     };
 
     window.playCurrentAudio = function(rate) {
       if (!AppState.currentQuestion) return;
       var q = AppState.currentQuestion;
       if (q.word) {
-        speakHumanEnglish(q.word, rate || 0.90);
+        speakHumanEnglish(q.word, rate || 0.88);
       } else if (q.story) {
-        speakHumanEnglish(q.story, rate || 0.92);
+        speakHumanEnglish(q.story, rate || 0.88);
       }
     };
 
@@ -2179,34 +2321,34 @@
           lockBadge.classList.remove('inline-flex');
         }
       }
-    }
 
-    function switchSkillTabUI(skill) {
-      AppState.currentSkill = skill;
-      SKILL_ORDER.forEach(function(sk) {
-        var btn = document.getElementById('skillTab-' + sk);
-        if (btn) {
-          btn.classList.toggle('skill-tab-active', sk === skill);
-          btn.classList.toggle('bg-white', sk !== skill);
-          btn.classList.toggle('text-purple-950', sk !== skill);
+      var autoLockNote = document.getElementById('autoProgressionLockNote');
+      if (autoLockNote) {
+        if (AppState.user && AppState.user.lockedLevel) {
+          autoLockNote.classList.remove('hidden');
+          autoLockNote.classList.add('inline-flex');
+        } else {
+          autoLockNote.classList.add('hidden');
+          autoLockNote.classList.remove('inline-flex');
         }
-      });
+      }
     }
 
     window.selectCurriculumBook = function(book) {
       if (AppState.user && AppState.user.lockedBook && AppState.user.lockedBook !== book) {
-        showToast("🔒 منهجك محدد من قِبل المعلم على " + getBookDisplayName(AppState.user.lockedBook));
+        showToast("🔒 منهج صفك محدد من قِبل المعلم على: " + getBookDisplayName(AppState.user.lockedBook));
         return;
       }
       applyActiveBookAndLevelUI(book, AppState.currentLevel);
       updateTopMetrics();
       saveCurrentStudentProgress();
+      updateEnrolledStudentScore();
       loadCurrentExercise();
     };
 
     window.selectDifficultyLevel = function(lvl) {
       if (AppState.user && AppState.user.lockedLevel && AppState.user.lockedLevel !== lvl) {
-        showToast("🔒 مستوى هذا التحدي محدد على " + getLevelDisplayName(AppState.user.lockedLevel));
+        showToast("🔐 مستواك محدد تلقائياً على " + getLevelDisplayName(AppState.user.lockedLevel) + " — اجتزه للانتقال للمستوى الأعلى تلقائياً!");
         return;
       }
       applyActiveBookAndLevelUI(AppState.currentBook, lvl);
@@ -2215,6 +2357,15 @@
       updateEnrolledStudentScore();
       loadCurrentExercise();
     };
+
+    function switchSkillTabUI(skill) {
+      AppState.currentSkill = skill;
+      document.querySelectorAll('.skill-tab-btn').forEach(function(btn) {
+        btn.classList.remove('skill-tab-active');
+      });
+      var activeTab = document.getElementById('skillTab-' + skill);
+      if (activeTab) activeTab.classList.add('skill-tab-active');
+    }
 
     window.switchSkill = function(skill) {
       switchSkillTabUI(skill);
@@ -2232,7 +2383,7 @@
       if (existing.length > 0) return existing;
 
       var rawPool = (QUESTION_BANK[book] && QUESTION_BANK[book][lvl] && QUESTION_BANK[book][lvl][sk]) || [];
-      var allowedUnits = (AppState.user && AppState.user.lockedUnits) ? normalizeUnitsList(AppState.user.lockedUnits) : [1, 2, 3, 4, 5, 6, 7, 8];
+      var allowedUnits = (AppState.user && AppState.user.lockedUnits && lvl !== "A0") ? normalizeUnitsList(AppState.user.lockedUnits) : [1, 2, 3, 4, 5, 6, 7, 8];
       var filtered = rawPool.filter(function(item) {
         return allowedUnits.indexOf(item.unit || 1) !== -1;
       });
@@ -2248,7 +2399,8 @@
 
       var batch = [];
       for (var k = 0; k < targetCount; k++) {
-        batch.push(shuffled[k % shuffled.length]);
+        var baseItem = shuffled[k % shuffled.length];
+        batch.push(Object.assign({}, baseItem, { _retryScheduled: false }));
       }
       AppState.activeBatches[book][lvl][sk] = batch;
       return batch;
@@ -2271,14 +2423,16 @@
       AppState.selectedOptionIndex = null;
       AppState.answeredCurrent = false;
 
-      document.getElementById('questionUnitTag').innerText = getBookDisplayName(book) + " • Unit " + (q.unit || 1) + " • " + lvl;
-      document.getElementById('batchProgressTag').innerText = "Question " + (step + 1) + " of " + batch.length;
+      document.getElementById('questionUnitTag').innerText = (lvl === "A0")
+        ? ("Starter Foundation • " + lvl)
+        : (getBookDisplayName(book) + " • Unit " + (q.unit || 1) + " • " + lvl);
+      document.getElementById('batchProgressTag').innerText = "Question " + (step + 1) + " of " + batch.length + (q._isRetry ? " (إعادة تثبيت)" : "");
       document.getElementById('questionLevelPill').innerText = getLevelDisplayName(lvl);
 
       var visBox = document.getElementById('questionIllustrationBox');
       visBox.innerHTML = getExactCartoonSvg(q.iconName || 'story') +
-        '<span class="absolute bottom-2.5 right-3.5 bg-white/95 text-purple-950 border border-purple-200 px-3 py-0.5 rounded-xl text-[11px] font-black shadow-2xs">' +
-        getBookDisplayName(book) + ' • Unit ' + (q.unit || 1) + ' • ' + lvl + '</span>';
+        '<span class="absolute bottom-2.5 right-3.5 bg-white/95 text-purple-950 border border-purple-200 px-3 py-0.5 rounded-xl text-[11px] font-black shadow">' +
+        (lvl === "A0" ? "Starter Foundation • A0" : (getBookDisplayName(book) + ' • Unit ' + (q.unit || 1) + ' • ' + lvl)) + '</span>';
 
       document.getElementById('feedbackBanner').classList.add('hidden');
       document.getElementById('checkAnswerBtn').classList.remove('hidden');
@@ -2295,7 +2449,7 @@
         var hiddenInp = document.getElementById('hiddenSpellingInput');
         hiddenInp.value = "";
         setTimeout(function() { hiddenInp.focus(); }, 100);
-        speakHumanEnglish(q.word, 0.90);
+        setTimeout(function() { speakHumanEnglish(q.word, 0.88); }, 180);
       } else {
         listenBox.classList.add('hidden');
         mcqBox.classList.remove('hidden');
@@ -2307,8 +2461,8 @@
         } else {
           passageBox.classList.add('hidden');
         }
-
         document.getElementById('mcqQuestionPrompt').innerText = q.question;
+
         var sh = shuffleChoicesWithAnswer(q.options, q.correct || 0);
         AppState.activeOptions = sh.options;
         AppState.activeCorrectIndex = sh.correct;
@@ -2317,35 +2471,37 @@
         grid.innerHTML = "";
         var letters = ["A", "B", "C", "D"];
         sh.options.forEach(function(optText, idx) {
-          var btn = document.createElement('button');
-          btn.type = "button";
-          btn.className = "choice-card p-3.5 rounded-2xl text-left flex items-center gap-3 w-full";
-          btn.onclick = function() {
+          var card = document.createElement('button');
+          card.type = "button";
+          card.className = "choice-card p-3.5 rounded-2xl text-left flex items-center gap-3 w-full";
+          card.onclick = function() {
             if (AppState.answeredCurrent) return;
             AppState.selectedOptionIndex = idx;
-            grid.querySelectorAll('.choice-card').forEach(function(c) { c.classList.remove('choice-card-selected'); });
-            btn.classList.add('choice-card-selected');
+            grid.querySelectorAll('.choice-card').forEach(function(c) {
+              c.classList.remove('choice-card-selected');
+            });
+            card.classList.add('choice-card-selected');
           };
-          btn.innerHTML =
+          card.innerHTML =
             '<span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 font-chunky font-bold text-sm flex items-center justify-center shrink-0">' + letters[idx] + '</span>' +
-            '<span class="text-xs sm:text-sm font-extrabold text-purple-950">' + optText + '</span>';
-          grid.appendChild(btn);
+            '<span class="text-sm font-extrabold text-purple-950">' + optText + '</span>';
+          grid.appendChild(card);
         });
       }
     }
 
-    function renderLetterTiles(wordLen, currentText, stateClass) {
+    function renderLetterTiles(wordLength, typedStr, statusState) {
       var row = document.getElementById('letterTilesRow');
       if (!row) return;
       row.innerHTML = "";
-      for (var i = 0; i < wordLen; i++) {
+      for (var i = 0; i < wordLength; i++) {
         var tile = document.createElement('div');
-        var ch = currentText[i] || "";
-        var cls = "letter-tile";
-        if (stateClass === 'correct') cls += " letter-tile-correct";
-        else if (stateClass === 'wrong') cls += " letter-tile-wrong";
-        else if (i === currentText.length) cls += " letter-tile-active";
-        tile.className = cls;
+        var ch = typedStr[i] || "";
+        var extraClass = "";
+        if (statusState === 'correct') extraClass = " letter-tile-correct";
+        else if (statusState === 'wrong') extraClass = " letter-tile-wrong";
+        else if (i === typedStr.length) extraClass = " letter-tile-active";
+        tile.className = "letter-tile" + extraClass;
         tile.innerText = ch;
         row.appendChild(tile);
       }
@@ -2353,7 +2509,7 @@
 
     window.focusSpellingKeyboard = function() {
       var inp = document.getElementById('hiddenSpellingInput');
-      if (inp) inp.focus();
+      if (inp && !AppState.answeredCurrent) inp.focus();
     };
 
     window.backspaceLetter = function() {
@@ -2372,41 +2528,6 @@
       renderLetterTiles(AppState.currentQuestion.word.length, "", null);
     };
 
-    document.addEventListener('input', function(e) {
-      if (e.target && e.target.id === 'hiddenSpellingInput') {
-        if (AppState.answeredCurrent || !AppState.currentQuestion || !AppState.currentQuestion.word) return;
-        var maxLen = AppState.currentQuestion.word.length;
-        var clean = (e.target.value || "").toLowerCase().replace(/[^a-z]/g, '').slice(0, maxLen);
-        e.target.value = clean;
-        AppState.typedInput = clean;
-        renderLetterTiles(maxLen, clean, null);
-      }
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (!AppState.isAuthenticated || AppState.currentSkill !== 'listen') return;
-      if (!document.getElementById('placementTestModal').classList.contains('hidden')) return;
-      if (!document.getElementById('teacherPortalModal').classList.contains('hidden')) return;
-      if (!AppState.currentQuestion || !AppState.currentQuestion.word) return;
-      if (e.key === 'Enter') {
-        if (!AppState.answeredCurrent) window.checkCurrentAnswer();
-        else window.advanceAfterFeedback();
-        return;
-      }
-      if (AppState.answeredCurrent) return;
-      if (e.key === 'Backspace') {
-        window.backspaceLetter();
-      } else if (/^[a-zA-Z]$/.test(e.key)) {
-        var maxLen = AppState.currentQuestion.word.length;
-        if (AppState.typedInput.length < maxLen) {
-          AppState.typedInput += e.key.toLowerCase();
-          var inp = document.getElementById('hiddenSpellingInput');
-          if (inp) inp.value = AppState.typedInput;
-          renderLetterTiles(maxLen, AppState.typedInput, null);
-        }
-      }
-    });
-
     window.checkCurrentAnswer = function() {
       if (AppState.answeredCurrent || !AppState.currentQuestion) return;
       var book = AppState.currentBook;
@@ -2416,13 +2537,15 @@
       var isCorrect = false;
 
       if (sk === 'listen') {
-        if (!AppState.typedInput || AppState.typedInput.length < q.word.length) {
-          showToast("⚠️ أكمل كتابة جميع حروف الكلمة أولاً!");
+        var targetWord = (q.word || "").toLowerCase();
+        var userWord = (AppState.typedInput || "").toLowerCase();
+        if (userWord.length === 0) {
+          showToast("⚠️ اكتب حروف الكلمة أولاً!");
           window.focusSpellingKeyboard();
           return;
         }
-        isCorrect = (AppState.typedInput.toLowerCase() === q.word.toLowerCase());
-        renderLetterTiles(q.word.length, AppState.typedInput, isCorrect ? 'correct' : 'wrong');
+        isCorrect = (userWord === targetWord);
+        renderLetterTiles(targetWord.length, userWord, isCorrect ? 'correct' : 'wrong');
       } else {
         if (AppState.selectedOptionIndex === null) {
           showToast("⚠️ اختر إجابة من الخيارات أولاً!");
@@ -2454,11 +2577,24 @@
       } else {
         AppState.hearts = Math.max(1, AppState.hearts - 1);
         playGentleTryAgainTone();
+
+        // Schedule ONE single retry after 2 different questions (never repeated more than once)
+        var activeBatch = getOrBuildBatchForCurrentSkill();
+        var currentStepIdx = (AppState.batchStep[book] && AppState.batchStep[book][lvl] && AppState.batchStep[book][lvl][sk]) || 0;
+        var retryNote = "";
+        if (!q._isRetry && !q._retryScheduled) {
+          q._retryScheduled = true;
+          var retryClone = Object.assign({}, q, { _isRetry: true, _retryScheduled: true });
+          var insertAt = Math.min(activeBatch.length, currentStepIdx + 3);
+          activeBatch.splice(insertAt, 0, retryClone);
+          retryNote = " • سنعيد لك هذا السؤال مرة واحدة فقط بعد سؤالين لتثبيت المعلومة!";
+        }
+
         fbBox.className = "rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-950 text-center space-y-1 animate-pop";
         fbTitle.innerText = "💡 Not quite — Keep going!";
-        fbDetail.innerText = (sk === 'listen')
+        fbDetail.innerText = ((sk === 'listen')
           ? ("Correct spelling: " + q.word)
-          : ("Correct answer: " + AppState.activeOptions[AppState.activeCorrectIndex]);
+          : ("Correct answer: " + AppState.activeOptions[AppState.activeCorrectIndex])) + retryNote;
       }
 
       fbBox.classList.remove('hidden');
@@ -2600,11 +2736,15 @@
       document.getElementById('certificateModal').classList.add('hidden');
       var idx = LEVEL_ORDER.indexOf(AppState.currentLevel);
       var nextLvl = (idx >= 0 && idx < LEVEL_ORDER.length - 1) ? LEVEL_ORDER[idx + 1] : "B2";
+      if (AppState.user && AppState.user.entryMode === 'code' && AppState.user.practiceMode !== 'challenge') {
+        AppState.user.lockedLevel = nextLvl;
+      }
       applyActiveBookAndLevelUI(AppState.currentBook, nextLvl);
       switchSkillTabUI('listen');
       updateTopMetrics();
       saveCurrentStudentProgress();
       updateEnrolledStudentScore();
+      showToast("🎉 مبروك! تم ترقيتك تلقائياً إلى مستوى " + getLevelDisplayName(nextLvl));
       loadCurrentExercise();
     };
 
@@ -2613,8 +2753,11 @@
     };
 
     /* ========================================================
-       8. AUTHENTICATION (STUDENT & TEACHER)
+       8. AUTHENTICATION (STUDENT PASSWORD + RECOVERY & TEACHER)
        ======================================================== */
+    AppState.studentAuthMode = "signup";
+    AppState.tempStudentRecovery = { key: "", otp: "" };
+
     function unlockAppAfterAuth() {
       AppState.isAuthenticated = true;
       document.getElementById('loginModal').classList.add('hidden');
@@ -2646,11 +2789,30 @@
         : "py-2.5 px-3 rounded-xl font-chunky text-sm font-bold transition-all text-purple-900 hover:bg-white/60 cursor-pointer";
     };
 
+    window.switchStudentAuthMode = function(mode) {
+      AppState.studentAuthMode = mode;
+      document.getElementById('studentSignUpBox').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('studentSignInBox').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('studentRecoverBox').classList.toggle('hidden', mode !== 'recover');
+      document.getElementById('studentSubmitAuthBtn').classList.toggle('hidden', mode === 'recover');
+      document.getElementById('studentLoginError').classList.add('hidden');
+
+      document.getElementById('sAuthTabSignup').className = (mode === 'signup')
+        ? "py-1.5 px-2 rounded-lg text-[11px] font-black bg-purple-700 text-white cursor-pointer"
+        : "py-1.5 px-2 rounded-lg text-[11px] font-black text-purple-900 cursor-pointer";
+      document.getElementById('sAuthTabLogin').className = (mode === 'login')
+        ? "py-1.5 px-2 rounded-lg text-[11px] font-black bg-purple-700 text-white cursor-pointer"
+        : "py-1.5 px-2 rounded-lg text-[11px] font-black text-purple-900 cursor-pointer";
+      document.getElementById('sAuthTabRecover').className = (mode === 'recover')
+        ? "py-1.5 px-2 rounded-lg text-[11px] font-black bg-purple-700 text-white cursor-pointer"
+        : "py-1.5 px-2 rounded-lg text-[11px] font-black text-purple-900 cursor-pointer";
+    };
+
     window.switchStudentEntryMode = function(mode) {
       AppState.studentLoginMode = mode;
       var isCode = (mode === 'code');
       document.getElementById('studentCodeFieldBox').classList.toggle('hidden', !isCode);
-      document.getElementById('studentFreeBookBox').classList.toggle('hidden', isCode);
+      document.getElementById('studentFreeOnlyFields').classList.toggle('hidden', isCode);
 
       document.getElementById('stuModeCodeBtn').className = isCode
         ? "py-2 px-2.5 rounded-lg text-xs font-black bg-white text-purple-900 shadow-2xs cursor-pointer"
@@ -2670,16 +2832,90 @@
       });
     };
 
-    window.handleStudentLogin = function() {
-      var nameVal = (document.getElementById('studentNameInput').value || "").trim();
-      var classVal = (document.getElementById('studentClassInput').value || "").trim();
-      var codeVal = (document.getElementById('studentCodeInput').value || "").trim().toUpperCase();
+    window.sendStudentRecoveryOtp = function() {
+      var ident = (document.getElementById('studentRecoverIdentifierInput').value || "").trim().toLowerCase();
       var errEl = document.getElementById('studentLoginError');
-
-      if (!nameVal || !classVal) {
-        errEl.innerText = "⚠️ يرجى إدخال اسمك الكامل وصفك الدراسي أولاً.";
+      if (!ident) {
+        errEl.innerText = "⚠️ أدخل اسمك المسجل أو بريدك الإلكتروني أو رقم هاتفك أولاً.";
         errEl.classList.remove('hidden');
         return;
+      }
+      var profiles = loadAllStudentProfiles();
+      var matchedKey = Object.keys(profiles).find(function(k) {
+        var p = profiles[k];
+        return (p.name && p.name.toLowerCase() === ident) ||
+               (p.contact && p.contact.toLowerCase() === ident);
+      });
+      if (!matchedKey) {
+        errEl.innerText = "❌ لم يتم العثور على حساب طالب بهذه البيانات. تأكد من الاسم أو الإيميل/الهاتف أو أنشئ حساباً جديداً.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      var otp = String(Math.floor(1000 + Math.random() * 9000));
+      AppState.tempStudentRecovery = { key: matchedKey, otp: otp };
+      document.getElementById('studentRecoverOtpInput').value = otp;
+      document.getElementById('studentRecoverOtpBox').classList.remove('hidden');
+      playSuccessChime();
+    };
+
+    window.completeStudentPasswordReset = function() {
+      var newPass = (document.getElementById('studentRecoverNewPassInput').value || "").trim();
+      var errEl = document.getElementById('studentLoginError');
+      if (newPass.length < 4 || !AppState.tempStudentRecovery.key) {
+        errEl.innerText = "⚠️ أدخل كلمة مرور جديدة من 4 أحرف أو أرقام على الأقل.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+      var profiles = loadAllStudentProfiles();
+      var prof = profiles[AppState.tempStudentRecovery.key];
+      if (!prof) return;
+      prof.password = newPass;
+      saveAllStudentProfiles(profiles);
+      errEl.classList.add('hidden');
+      showToast("✅ تم تحديث كلمة المرور بنجاح! جاري الدخول لحسابك...");
+      window.switchStudentAuthMode('login');
+      document.getElementById('studentReturningNameInput').value = prof.name;
+      document.getElementById('studentReturningPasswordInput').value = newPass;
+      window.handleStudentLogin();
+    };
+
+    window.handleStudentLogin = function() {
+      var authMode = AppState.studentAuthMode || "signup";
+      var errEl = document.getElementById('studentLoginError');
+      var codeVal = (document.getElementById('studentCodeInput').value || "").trim().toUpperCase();
+      var nameVal = "";
+      var passwordVal = "";
+      var contactVal = "";
+      var classVal = "";
+
+      if (authMode === "signup") {
+        nameVal = (document.getElementById('studentNameInput').value || "").trim();
+        passwordVal = (document.getElementById('studentSignupPasswordInput').value || "").trim();
+        contactVal = (document.getElementById('studentContactInput').value || "").trim();
+        if (!nameVal) {
+          errEl.innerText = "⚠️ يرجى إدخال اسمك الكامل أولاً.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (passwordVal.length < 4) {
+          errEl.innerText = "⚠️ يرجى إنشاء كلمة مرور من 4 أحرف أو أرقام على الأقل لحفظ تقدمك.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!contactVal) {
+          errEl.innerText = "⚠️ يرجى إدخال البريد الإلكتروني أو رقم الهاتف لاستخدامه في حال نسيان كلمة المرور.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+      } else {
+        nameVal = (document.getElementById('studentReturningNameInput').value || "").trim();
+        passwordVal = (document.getElementById('studentReturningPasswordInput').value || "").trim();
+        if (!nameVal || !passwordVal) {
+          errEl.innerText = "⚠️ يرجى إدخال اسمك المسجل وكلمة المرور.";
+          errEl.classList.remove('hidden');
+          return;
+        }
       }
 
       var needsPlacementTest = false;
@@ -2697,12 +2933,38 @@
           return;
         }
 
+        // Automatically take the class/section name from the teacher's link/code!
+        classVal = classInfo.className || ("Class " + codeVal);
+        var savedStu = findSavedStudentProfile(nameVal, "code", codeVal);
+
+        if (authMode === "signup" && savedStu && savedStu.data && savedStu.data.password) {
+          errEl.innerText = "⚠️ هذا الاسم مسجل مسبقاً في هذا الصف! اختر تبويب (🔑 دخول بحسابي) وأدخل كلمة المرور، أو اضغط (🔄 نسيت كلمة المرور).";
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (authMode === "login") {
+          if (!savedStu || !savedStu.data) {
+            errEl.innerText = "❌ لم يتم العثور على حساب بهذا الاسم في هذا الصف. اختر (✨ تسجيل جديد) لأول مرة.";
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (savedStu.data.password && savedStu.data.password !== passwordVal) {
+            errEl.innerText = "❌ كلمة المرور غير صحيحة! يمكنك استعادتها من تبويب (🔄 نسيت كلمة المرور).";
+            errEl.classList.remove('hidden');
+            return;
+          }
+          contactVal = savedStu.data.contact || "";
+        }
+
         errEl.classList.add('hidden');
         var isChallenge = (classInfo.mode === 'challenge');
         var normalizedClassUnits = normalizeUnitsList(classInfo.units);
 
         AppState.user = {
           name: nameVal,
+          password: passwordVal,
+          contact: contactVal,
           gradeClass: classVal,
           classCode: codeVal,
           role: "student",
@@ -2715,11 +2977,12 @@
           teacherName: classInfo.teacherName || "T. Hameeda BuSakhar"
         };
 
-        var savedStu = findSavedStudentProfile(nameVal, "code", codeVal);
         if (savedStu && savedStu.data) {
+          var restoredLvl = isChallenge ? classInfo.level : (savedStu.data.currentLevel || "A0");
+          if (!isChallenge) AppState.user.lockedLevel = restoredLvl;
           restoreStudentProgressIntoState(savedStu.data, {
             lockedBook: classInfo.book,
-            lockedLevel: isChallenge ? classInfo.level : null,
+            lockedLevel: restoredLvl,
             lockedUnits: normalizedClassUnits,
             isChallenge: isChallenge,
             challengeTargets: AppState.user.challengeTargets
@@ -2727,12 +2990,12 @@
           if (!isChallenge && !AppState.placementCompleted) {
             needsPlacementTest = true;
           } else {
-            showToast("🔄 مرحباً بعودتك يا " + nameVal + "! تمت استعادة تقدمك تلقائياً.");
+            showToast("🔄 مرحباً بعودتك يا " + nameVal + "! تمت استعادة مستواك (" + getLevelDisplayName(restoredLvl) + ") وتقدمك تلقائياً.");
           }
         } else {
           resetStudentFreshSessionState();
           AppState.currentBook = classInfo.book;
-          AppState.currentLevel = isChallenge ? classInfo.level : "A1";
+          AppState.currentLevel = isChallenge ? classInfo.level : "A0";
           var firstSk = isChallenge
             ? (SKILL_ORDER.find(function(sk) { return AppState.user.challengeTargets[sk] > 0; }) || "listen")
             : "listen";
@@ -2742,10 +3005,42 @@
           }
         }
       } else {
-        errEl.classList.add('hidden');
+        // Free Practice Mode (No Code)
         var chosenBook = AppState.selectedFreeBook || "Impact1";
+        var savedFree = findSavedStudentProfile(nameVal, "free", "FREE");
+
+        if (authMode === "signup") {
+          classVal = (document.getElementById('studentClassInput').value || "").trim();
+          if (!classVal) {
+            errEl.innerText = "⚠️ يرجى إدخال الصف / الشعبة في وضع الدخول الحر.";
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (savedFree && savedFree.data && savedFree.data.password) {
+            errEl.innerText = "⚠️ هذا الاسم مسجل مسبقاً! اختر (🔑 دخول بحسابي) أو (🔄 نسيت كلمة المرور).";
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } else {
+          if (!savedFree || !savedFree.data) {
+            errEl.innerText = "❌ لم يتم العثور على حساب بهذا الاسم. اختر (✨ تسجيل جديد) لأول مرة.";
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (savedFree.data.password && savedFree.data.password !== passwordVal) {
+            errEl.innerText = "❌ كلمة المرور غير صحيحة! يمكنك استعادتها من تبويب (🔄 نسيت كلمة المرور).";
+            errEl.classList.remove('hidden');
+            return;
+          }
+          classVal = savedFree.data.gradeClass || "Free Practice";
+          contactVal = savedFree.data.contact || "";
+        }
+
+        errEl.classList.add('hidden');
         AppState.user = {
           name: nameVal,
+          password: passwordVal,
+          contact: contactVal,
           gradeClass: classVal,
           classCode: "FREE",
           role: "student",
@@ -2758,7 +3053,6 @@
           teacherName: "T. Hameeda BuSakhar"
         };
 
-        var savedFree = findSavedStudentProfile(nameVal, "free", "FREE");
         if (savedFree && savedFree.data) {
           restoreStudentProgressIntoState(savedFree.data, {
             lockedBook: null,
@@ -3173,21 +3467,21 @@
 
       var lvlChartEl = document.getElementById('chartLevelsDistribution');
       if (lvlChartEl) {
-        var lvlCounts = { A1: 0, A2: 0, B1: 0, B2: 0 };
+        var lvlCounts = { A0: 0, A1: 0, A2: 0, B1: 0, B2: 0 };
         filteredStudents.forEach(function(st) {
           var shortLvl = (st.level || "A1").split(' ')[0].toUpperCase();
           if (typeof lvlCounts[shortLvl] === "number") lvlCounts[shortLvl] += 1;
           else lvlCounts.A1 += 1;
         });
-        var maxLvl = Math.max(1, lvlCounts.A1, lvlCounts.A2, lvlCounts.B1, lvlCounts.B2);
-        var colors = { A1: "bg-amber-400", A2: "bg-sky-500", B1: "bg-indigo-600", B2: "bg-emerald-500" };
+        var maxLvl = Math.max(1, lvlCounts.A0, lvlCounts.A1, lvlCounts.A2, lvlCounts.B1, lvlCounts.B2);
+        var colors = { A0: "bg-rose-400", A1: "bg-amber-400", A2: "bg-sky-500", B1: "bg-indigo-600", B2: "bg-emerald-500" };
         lvlChartEl.innerHTML = LEVEL_ORDER.map(function(lv) {
           var c = lvlCounts[lv];
           var barH = c === 0 ? 10 : Math.max(20, Math.round((c / maxLvl) * 72));
           return (
             '<div class="flex flex-col items-center justify-end h-full gap-1">' +
               '<span class="text-[10px] font-black text-purple-950">' + c + '</span>' +
-              '<div class="w-7 rounded-t-xl ' + colors[lv] + ' transition-all shadow-2xs" style="height:' + barH + 'px"></div>' +
+              '<div class="w-6 rounded-t-xl ' + colors[lv] + ' transition-all shadow-2xs" style="height:' + barH + 'px"></div>' +
               '<span class="text-[10px] font-black text-purple-800">' + lv + '</span>' +
             '</div>'
           );
@@ -3396,6 +3690,26 @@
        10. INITIALIZE URL INVITE PARAMS & VOICES ON LOAD
        ======================================================== */
     window.addEventListener('DOMContentLoaded', function() {
+      var hiddenInp = document.getElementById('hiddenSpellingInput');
+      if (hiddenInp) {
+        hiddenInp.addEventListener('input', function() {
+          if (AppState.answeredCurrent || !AppState.currentQuestion || !AppState.currentQuestion.word) return;
+          var clean = (hiddenInp.value || "").toLowerCase().replace(/[^a-z]/g, '');
+          var maxLen = AppState.currentQuestion.word.length;
+          if (clean.length > maxLen) clean = clean.slice(0, maxLen);
+          hiddenInp.value = clean;
+          AppState.typedInput = clean;
+          renderLetterTiles(maxLen, clean, null);
+        });
+        hiddenInp.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (AppState.answeredCurrent) window.advanceAfterFeedback();
+            else window.checkCurrentAnswer();
+          }
+        });
+      }
+
       try {
         var params = new URLSearchParams(window.location.search);
         var urlCode = (params.get('code') || '').trim().toUpperCase();
