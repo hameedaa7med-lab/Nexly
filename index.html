@@ -1873,11 +1873,10 @@
       if (q.skill === 'listen') {
         listenBox.classList.remove('hidden');
         mcqBox.classList.add('hidden');
-        document.getElementById('placementListenHint').innerText = "💡 " + (q.hint || "") + " (" + (q.word ? q.word.length : 4) + " letters)";
+        document.getElementById('placementListenHint').innerText = "💡 " + (q.hint || "") + " (" + (q.word ? q.word.length : 4) + " letters) — اضغط على زر الاستماع لسماع الكلمة";
         var spInp = document.getElementById('placementSpellingInput');
         spInp.value = "";
         setTimeout(function() { spInp.focus(); }, 120);
-        setTimeout(function() { window.playPlacementAudio(0.88); }, 180);
       } else {
         listenBox.classList.add('hidden');
         mcqBox.classList.remove('hidden');
@@ -2377,7 +2376,8 @@
       var book = AppState.currentBook;
       var lvl = AppState.currentLevel;
       var sk = AppState.currentSkill;
-      var targetCount = getSkillTargetForCurrentUser(book, lvl, sk) || 10;
+      var isChallenge = (AppState.user && AppState.user.practiceMode === 'challenge');
+      var targetCount = isChallenge ? (getSkillTargetForCurrentUser(book, lvl, sk) || 10) : 10;
 
       var existing = (AppState.activeBatches[book] && AppState.activeBatches[book][lvl] && AppState.activeBatches[book][lvl][sk]) || [];
       if (existing.length > 0) return existing;
@@ -2389,7 +2389,17 @@
       });
       if (filtered.length === 0) filtered = rawPool.slice();
 
-      var shuffled = filtered.slice();
+      // Deduplicate by question ID so no question is ever repeated
+      var uniqueMap = {};
+      var uniquePool = [];
+      filtered.forEach(function(item) {
+        if (item && item.id && !uniqueMap[item.id]) {
+          uniqueMap[item.id] = true;
+          uniquePool.push(item);
+        }
+      });
+
+      var shuffled = uniquePool.slice();
       for (var i = shuffled.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
         var tmp = shuffled[i];
@@ -2397,13 +2407,113 @@
         shuffled[j] = tmp;
       }
 
+      // Never duplicate questions beyond the unique pool length
+      var actualCount = Math.min(targetCount, shuffled.length);
       var batch = [];
-      for (var k = 0; k < targetCount; k++) {
-        var baseItem = shuffled[k % shuffled.length];
-        batch.push(Object.assign({}, baseItem, { _retryScheduled: false }));
+      for (var k = 0; k < actualCount; k++) {
+        batch.push(Object.assign({}, shuffled[k], { _attemptStage: 0, _deferredReturnAdded: false }));
       }
       AppState.activeBatches[book][lvl][sk] = batch;
       return batch;
+    }
+
+    function buildAlternativeQuestionFormat(baseQ, skill, stage) {
+      // stage 1 = Immediate second format (different question style right after 1st mistake)
+      // stage 2 = Third format when returning to the question later after 2nd mistake
+      if (skill === 'listen' && baseQ.word) {
+        var w = baseQ.word.toLowerCase();
+        if (stage === 1) {
+          // Format 2: Multiple-choice meaning & audio recognition
+          var distractors = [
+            "A type of winter weather storm",
+            "A musical instrument played in orchestras",
+            "A vehicle used for underground mining"
+          ];
+          var opts = [baseQ.hint || ("The word '" + w + "'"), distractors[0], distractors[1], distractors[2]];
+          return {
+            mode: "mcq",
+            prompt: "🔄 صيغة جديدة لتثبيت الكلمة: اضغط على (Listen) واختر المعنى الصحيح للكلمة المسموعة:",
+            options: opts,
+            correct: 0
+          };
+        } else {
+          // Format 3: Fill in the missing vowels/letters puzzle
+          var masked = w.split('').map(function(ch, idx) {
+            return (idx === 0 || idx === w.length - 1) ? ch : '_';
+          }).join(' ');
+          var wrong1 = w.split('').reverse().join('');
+          var wrong2 = w.slice(0, -1) + (w.slice(-1) === 'e' ? 'a' : 'e');
+          var wrong3 = (w[0] === 's' ? 'c' : 's') + w.slice(1);
+          return {
+            mode: "mcq",
+            prompt: "🧩 صيغة ثالثة مغايرة: أكمل الحروف الناقصة للكلمة [ " + masked + " ] (" + (baseQ.hint || "") + "):",
+            options: [w, wrong1, wrong2, wrong3],
+            correct: 0
+          };
+        }
+      } else if (skill === 'reading') {
+        var correctAns = (baseQ.options && baseQ.options[baseQ.correct || 0]) || "";
+        var wrongOpt = (baseQ.options || []).find(function(o, idx) { return idx !== (baseQ.correct || 0); }) || "None of the above";
+        if (stage === 1) {
+          // Format 2: True / False verification statement
+          var makeTrue = (baseQ.id.charCodeAt(baseQ.id.length - 1) % 2 === 0);
+          var statement = makeTrue
+            ? ("According to the passage, the correct fact about \"" + baseQ.question + "\" is: " + correctAns + ".")
+            : ("According to the passage, the correct fact about \"" + baseQ.question + "\" is: " + wrongOpt + ".");
+          return {
+            mode: "mcq",
+            prompt: "🔄 صيغة جديدة (صواب أم خطأ - True / False): " + statement,
+            options: ["True (صحيح حسب النص)", "False (غير صحيح حسب النص)"],
+            correct: makeTrue ? 0 : 1
+          };
+        } else {
+          // Format 3: Sentence completion from context
+          return {
+            mode: "mcq",
+            prompt: "🧩 صيغة ثالثة مغايرة (أكمل العبارة من فهمك للنص): Based on the text, we learn that _____.",
+            options: [
+              correctAns,
+              wrongOpt,
+              "The passage does not mention this topic at all",
+              "All information in the story happened underwater"
+            ],
+            correct: 0
+          };
+        }
+      } else {
+        // Grammar
+        var gCorrect = (baseQ.options && baseQ.options[baseQ.correct || 0]) || "";
+        var gWrong = (baseQ.options || []).find(function(o, idx) { return idx !== (baseQ.correct || 0); }) || "is";
+        var filledCorrect = (baseQ.question || "").replace("___", gCorrect);
+        var filledWrong = (baseQ.question || "").replace("___", gWrong);
+        if (stage === 1) {
+          // Format 2: Identify the grammatically correct full sentence
+          return {
+            mode: "mcq",
+            prompt: "🔄 صيغة جديدة للقواعد: أيّ جملة من الجمل التالية مكتوبة بصيغة نحوية صحيحة؟",
+            options: [
+              filledCorrect,
+              filledWrong,
+              (baseQ.question || "").replace("___", "been"),
+              (baseQ.question || "").replace("___", "having")
+            ],
+            correct: 0
+          };
+        } else {
+          // Format 3: Error spotting / Is the sentence correct?
+          return {
+            mode: "mcq",
+            prompt: "🧩 صيغة ثالثة مغايرة: هل الجملة التالية صحيحة نحوياً؟  \"" + filledCorrect + "\"",
+            options: [
+              "Yes, grammatically correct (نعم، الجملة صحيحة نحوياً)",
+              "No, it has a verb tense error (لا، يوجد خطأ في الزمن)",
+              "No, it needs a question mark only",
+              "No, the subject is missing"
+            ],
+            correct: 0
+          };
+        }
+      }
     }
 
     function loadCurrentExercise() {
@@ -2418,15 +2528,20 @@
       }
 
       var q = batch[step];
+      var attemptStage = q._attemptStage || 0;
       AppState.currentQuestion = q;
       AppState.typedInput = "";
       AppState.selectedOptionIndex = null;
       AppState.answeredCurrent = false;
 
+      var stageBadgeText = attemptStage === 1
+        ? " • صيغة بديلة (محاولة 2)"
+        : (attemptStage === 2 ? " • مراجعة بصيغة جديدة (محاولة 3)" : "");
+
       document.getElementById('questionUnitTag').innerText = (lvl === "A0")
         ? ("Starter Foundation • " + lvl)
         : (getBookDisplayName(book) + " • Unit " + (q.unit || 1) + " • " + lvl);
-      document.getElementById('batchProgressTag').innerText = "Question " + (step + 1) + " of " + batch.length + (q._isRetry ? " (إعادة تثبيت)" : "");
+      document.getElementById('batchProgressTag').innerText = "Question " + (step + 1) + " of " + batch.length + stageBadgeText;
       document.getElementById('questionLevelPill').innerText = getLevelDisplayName(lvl);
 
       var visBox = document.getElementById('questionIllustrationBox');
@@ -2441,15 +2556,15 @@
       var listenBox = document.getElementById('listenActivityContainer');
       var mcqBox = document.getElementById('mcqActivityContainer');
 
-      if (sk === 'listen') {
+      // Stage 0 of 'listen' uses spelling tiles; Stage 1 & 2 rephrase the question into new interactive formats
+      if (sk === 'listen' && attemptStage === 0) {
         listenBox.classList.remove('hidden');
         mcqBox.classList.add('hidden');
-        document.getElementById('listenHintText').innerText = "💡 " + (q.hint || "") + " (" + q.word.length + " letters)";
+        document.getElementById('listenHintText').innerText = "💡 " + (q.hint || "") + " (" + q.word.length + " letters) — اضغط على Listen لسماع الكلمة";
         renderLetterTiles(q.word.length, "", null);
         var hiddenInp = document.getElementById('hiddenSpellingInput');
         hiddenInp.value = "";
         setTimeout(function() { hiddenInp.focus(); }, 100);
-        setTimeout(function() { speakHumanEnglish(q.word, 0.88); }, 180);
       } else {
         listenBox.classList.add('hidden');
         mcqBox.classList.remove('hidden');
@@ -2461,14 +2576,36 @@
         } else {
           passageBox.classList.add('hidden');
         }
-        document.getElementById('mcqQuestionPrompt').innerText = q.question;
 
-        var sh = shuffleChoicesWithAnswer(q.options, q.correct || 0);
+        var promptText = q.question;
+        var rawOptions = q.options;
+        var rawCorrect = q.correct || 0;
+
+        if (attemptStage >= 1) {
+          var alt = buildAlternativeQuestionFormat(q, sk, attemptStage);
+          promptText = alt.prompt;
+          rawOptions = alt.options;
+          rawCorrect = alt.correct;
+        }
+
+        document.getElementById('mcqQuestionPrompt').innerText = promptText;
+
+        var sh = shuffleChoicesWithAnswer(rawOptions, rawCorrect);
         AppState.activeOptions = sh.options;
         AppState.activeCorrectIndex = sh.correct;
 
         var grid = document.getElementById('mcqOptionsGrid');
         grid.innerHTML = "";
+        // Add an explicit Listen button when a listening question is rephrased in Stage 1 or 2
+        if (sk === 'listen' && attemptStage >= 1) {
+          var audioBar = document.createElement('div');
+          audioBar.className = "col-span-full flex items-center justify-center gap-2 mb-1";
+          audioBar.innerHTML =
+            '<button type="button" onclick="window.playCurrentAudio(0.88)" class="btn-3d btn-3d-purple px-4 py-2 rounded-xl text-xs font-black">🔊 Listen (1.0x)</button>' +
+            '<button type="button" onclick="window.playCurrentAudio(0.58)" class="btn-3d btn-3d-amber px-4 py-2 rounded-xl text-xs font-black">🐢 Slow (0.5x)</button>';
+          grid.appendChild(audioBar);
+        }
+
         var letters = ["A", "B", "C", "D"];
         sh.options.forEach(function(optText, idx) {
           var card = document.createElement('button');
@@ -2534,9 +2671,10 @@
       var lvl = AppState.currentLevel;
       var sk = AppState.currentSkill;
       var q = AppState.currentQuestion;
+      var attemptStage = q._attemptStage || 0;
       var isCorrect = false;
 
-      if (sk === 'listen') {
+      if (sk === 'listen' && attemptStage === 0) {
         var targetWord = (q.word || "").toLowerCase();
         var userWord = (AppState.typedInput || "").toLowerCase();
         if (userWord.length === 0) {
@@ -2559,7 +2697,6 @@
         });
       }
 
-      AppState.answeredCurrent = true;
       AppState.attemptedCounts[book][lvl][sk] += 1;
 
       var fbBox = document.getElementById('feedbackBanner');
@@ -2567,39 +2704,64 @@
       var fbDetail = document.getElementById('feedbackDetail');
 
       if (isCorrect) {
+        AppState.answeredCurrent = true;
         AppState.completedCounts[book][lvl][sk] += 1;
         AppState.streak += 1;
         AppState.xp += 15;
         playSuccessChime();
         fbBox.className = "rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 text-center space-y-1 animate-pop";
         fbTitle.innerText = "🌟 Brilliant! إجابة صحيحة (+15 XP)";
-        fbDetail.innerText = (sk === 'listen') ? ("Correct spelling: " + q.word) : ("Great job! " + AppState.activeOptions[AppState.activeCorrectIndex]);
+        fbDetail.innerText = (sk === 'listen' && attemptStage === 0)
+          ? ("Correct spelling: " + q.word)
+          : ("Great job! " + AppState.activeOptions[AppState.activeCorrectIndex]);
+        fbBox.classList.remove('hidden');
+        document.getElementById('checkAnswerBtn').classList.add('hidden');
+        document.getElementById('nextQuestionBtn').classList.remove('hidden');
       } else {
         AppState.hearts = Math.max(1, AppState.hearts - 1);
         playGentleTryAgainTone();
 
-        // Schedule ONE single retry after 2 different questions (never repeated more than once)
-        var activeBatch = getOrBuildBatchForCurrentSkill();
-        var currentStepIdx = (AppState.batchStep[book] && AppState.batchStep[book][lvl] && AppState.batchStep[book][lvl][sk]) || 0;
-        var retryNote = "";
-        if (!q._isRetry && !q._retryScheduled) {
-          q._retryScheduled = true;
-          var retryClone = Object.assign({}, q, { _isRetry: true, _retryScheduled: true });
-          var insertAt = Math.min(activeBatch.length, currentStepIdx + 3);
-          activeBatch.splice(insertAt, 0, retryClone);
-          retryNote = " • سنعيد لك هذا السؤال مرة واحدة فقط بعد سؤالين لتثبيت المعلومة!";
+        if (attemptStage === 0) {
+          // 1st mistake: immediately transform the SAME question into a different format (Stage 1)
+          q._attemptStage = 1;
+          AppState.answeredCurrent = false;
+          showToast("💡 لا بأس! سنطرح لك نفس الفكرة بصيغة مختلفة الآن لتتمكن منها...");
+          setTimeout(function() {
+            loadCurrentExercise();
+            var reFb = document.getElementById('feedbackBanner');
+            document.getElementById('feedbackTitle').innerText = "🔄 جرب الآن بصيغة سؤال مختلفة!";
+            document.getElementById('feedbackDetail').innerText = "فكّر في المعلومة من زاوية جديدة واختر الإجابة الصحيحة.";
+            reFb.className = "rounded-2xl p-3 border-2 border-indigo-300 bg-indigo-50 text-indigo-950 text-center space-y-1 animate-pop";
+            reFb.classList.remove('hidden');
+          }, 950);
+        } else if (attemptStage === 1) {
+          // 2nd mistake: move to next question, and schedule this question to return later in a 3rd distinct format
+          AppState.answeredCurrent = true;
+          var activeBatch = getOrBuildBatchForCurrentSkill();
+          var currentStepIdx = (AppState.batchStep[book] && AppState.batchStep[book][lvl] && AppState.batchStep[book][lvl][sk]) || 0;
+          if (!q._deferredReturnAdded) {
+            q._deferredReturnAdded = true;
+            var stage3Clone = Object.assign({}, q, { _attemptStage: 2, _deferredReturnAdded: true });
+            var insertPos = Math.min(activeBatch.length, currentStepIdx + 3);
+            activeBatch.splice(insertPos, 0, stage3Clone);
+          }
+          fbBox.className = "rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-950 text-center space-y-1 animate-pop";
+          fbTitle.innerText = "💡 سننتقل للسؤال التالي الآن";
+          fbDetail.innerText = "الإجابة الصحيحة: " + AppState.activeOptions[AppState.activeCorrectIndex] + " • وسنعود لهذا السؤال لاحقاً بصيغة ثالثة مغايرة تماماً!";
+          fbBox.classList.remove('hidden');
+          document.getElementById('checkAnswerBtn').classList.add('hidden');
+          document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        } else {
+          // 3rd attempt finished
+          AppState.answeredCurrent = true;
+          fbBox.className = "rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-950 text-center space-y-1 animate-pop";
+          fbTitle.innerText = "💡 أحسنت المحاولة — واصل التقدم!";
+          fbDetail.innerText = "الإجابة الصحيحة: " + AppState.activeOptions[AppState.activeCorrectIndex];
+          fbBox.classList.remove('hidden');
+          document.getElementById('checkAnswerBtn').classList.add('hidden');
+          document.getElementById('nextQuestionBtn').classList.remove('hidden');
         }
-
-        fbBox.className = "rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-950 text-center space-y-1 animate-pop";
-        fbTitle.innerText = "💡 Not quite — Keep going!";
-        fbDetail.innerText = ((sk === 'listen')
-          ? ("Correct spelling: " + q.word)
-          : ("Correct answer: " + AppState.activeOptions[AppState.activeCorrectIndex])) + retryNote;
       }
-
-      fbBox.classList.remove('hidden');
-      document.getElementById('checkAnswerBtn').classList.add('hidden');
-      document.getElementById('nextQuestionBtn').classList.remove('hidden');
 
       updateTopMetrics();
       saveCurrentStudentProgress();
@@ -3209,7 +3371,6 @@
       };
       document.getElementById('activeUserName').innerText = ws.name;
       unlockAppAfterAuth();
-      loadCurrentExercise();
       openTeacherPortalUI();
     }
 
