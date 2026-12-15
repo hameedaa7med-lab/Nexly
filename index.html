@@ -581,20 +581,20 @@
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button type="button" id="skillTab-listen" onclick="window.switchSkill('listen')" class="skill-tab-btn skill-tab-active px-3.5 py-1.5 rounded-xl border-2 border-purple-200 bg-white text-purple-950 text-xs font-black flex items-center gap-1.5 cursor-pointer">
                 <span>🎧 Listen & Spell</span>
-                <span id="skillProg-listen" class="bg-white/25 px-2 py-0.5 rounded-lg text-[11px]">0 ✓</span>
+                <span id="skillProg-listen" class="bg-white/25 px-2 py-0.5 rounded-lg text-[11px]">0/15</span>
               </button>
               <button type="button" id="skillTab-reading" onclick="window.switchSkill('reading')" class="skill-tab-btn px-3.5 py-1.5 rounded-xl border-2 border-purple-200 bg-white text-purple-950 text-xs font-black flex items-center gap-1.5 cursor-pointer">
                 <span>📖 Reading</span>
-                <span id="skillProg-reading" class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg text-[11px]">0 ✓</span>
+                <span id="skillProg-reading" class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg text-[11px]">0/15</span>
               </button>
               <button type="button" id="skillTab-grammar" onclick="window.switchSkill('grammar')" class="skill-tab-btn px-3.5 py-1.5 rounded-xl border-2 border-purple-200 bg-white text-purple-950 text-xs font-black flex items-center gap-1.5 cursor-pointer">
                 <span>🧩 Grammar</span>
-                <span id="skillProg-grammar" class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg text-[11px]">0 ✓</span>
+                <span id="skillProg-grammar" class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg text-[11px]">0/15</span>
               </button>
             </div>
 
             <span id="levelMasteryCounter" class="bg-white border-2 border-purple-200 text-purple-950 px-3 py-1 rounded-xl text-xs font-black shadow-2xs">
-              ♾️ Unlimited • 0 Solved
+              ♾️ Endless Curriculum • 0 / 45
             </span>
           </div>
         </div>
@@ -871,29 +871,16 @@
         <!-- Visual Analytics Charts for Teacher -->
         <div id="teacherAnalyticsChartsSection" class="bg-gradient-to-br from-purple-50/90 via-indigo-50/70 to-amber-50/50 border-2 border-purple-200 rounded-2xl p-4 mb-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black text-purple-950">📊 التحليل البياني للصفوف ومستويات الطلبة وتطورهم:</span>
-            <select id="analyticsClassFilterSelect" onchange="window.renderTeacherAnalyticsCharts()" class="px-3 py-1.5 rounded-xl border border-purple-300 bg-white text-[11px] font-extrabold text-purple-950 cursor-pointer focus:outline-none">
-              <option value="ALL">جميع الصفوف (All Classes)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- Chart 1: Students Count per Class -->
-            <div class="bg-white rounded-2xl border border-purple-200 p-3 shadow-2xs flex flex-col justify-between">
-              <p class="text-[11px] font-black text-purple-900 mb-2">🏫 عدد الطلبة في كل صف (Students / Class)</p>
-              <div id="chartStudentsPerClass" class="space-y-2 my-auto"></div>
-            </div>
-
-            <!-- Chart 2: Students Distribution by CEFR Level -->
-            <div class="bg-white rounded-2xl border border-purple-200 p-3 shadow-2xs flex flex-col justify-between">
-              <p class="text-[11px] font-black text-indigo-900 mb-2">🎯 توزيع مستويات الطلبة (A0 – B2)</p>
-              <div id="chartLevelsDistribution" class="grid grid-cols-5 gap-1.5 items-end h-28 pt-3 px-1"></div>
-            </div>
-
-            <!-- Chart 3: Student Growth & Progress Trajectory -->
-            <div class="bg-white rounded-2xl border border-purple-200 p-3 shadow-2xs flex flex-col justify-between">
-              <p class="text-[11px] font-black text-emerald-900 mb-2">📈 تطور أداء الطلبة (Progress & Growth)</p>
-              <div id="chartStudentGrowthCurve" class="w-full"></div>
+            <span id="questionUnitTag" class="bg-purple-100 text-purple-900 border border-purple-200 px-3.5 py-1 rounded-full text-xs font-black">
+              Impact 1 • Unit 1 • A1
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="batchProgressTag" class="bg-amber-50 text-amber-900 border border-amber-300 px-3 py-1 rounded-xl text-xs font-black">
+                Question 1 of 15
+              </span>
+              <span id="questionLevelPill" class="bg-purple-950 text-white px-3 py-1 rounded-xl text-xs font-black">
+                A1 (Beginner)
+              </span>
             </div>
           </div>
         </div>
@@ -918,16 +905,16 @@
   </div>
 
   <!-- ======================================================================
-       MODAL 4: OFFICIAL CERTIFICATE OF EXCELLENCE
+       MODAL 4: OFFICIAL CERTIFICATE OF EXCELLENCE (FULL ENGLISH)
        ====================================================================== -->
   <div id="certificateModal" class="fixed inset-0 z-[98] bg-[#16042e]/92 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-[2.25rem] border-4 border-amber-400 shadow-2xl w-full max-w-2xl p-5 sm:p-7 my-auto animate-pop space-y-4">
       <div id="certificatePrintArea" class="relative rounded-3xl border-4 border-double border-amber-500 bg-gradient-to-br from-[#fffbeb] via-white to-[#f5f3ff] p-6 sm:p-8 text-center space-y-4 overflow-hidden">
         <!-- Corner Decorative Seals -->
         <div class="flex items-center justify-between text-xs font-black text-amber-700">
-          <span>🇧🇭 Kingdom of Bahrain</span>
+          <span>Kingdom of Bahrain</span>
           <span class="bg-purple-900 text-amber-200 px-3 py-0.5 rounded-full text-[10px]">Nexly Official Certificate</span>
-          <span>🌟 Excellence Award</span>
+          <span>Level Mastery Award</span>
         </div>
 
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-500 flex items-center justify-center text-3xl shadow-md border-2 border-white">
@@ -935,8 +922,8 @@
         </div>
 
         <div>
-          <h2 class="font-chunky text-2xl sm:text-3xl font-bold text-purple-950 tracking-wide">CERTIFICATE OF ACHIEVEMENT</h2>
-          <p class="text-xs font-extrabold text-purple-600 mt-0.5">This is proudly awarded to</p>
+          <h2 class="font-chunky text-2xl sm:text-3xl font-bold text-purple-950 tracking-wide">CERTIFICATE OF ACHIEVEMENT &amp; LEVEL PROGRESSION</h2>
+          <p class="text-xs font-extrabold text-purple-600 mt-0.5">This certificate is proudly presented to</p>
         </div>
 
         <div class="py-1 border-b-2 border-amber-400 max-w-md mx-auto">
@@ -945,7 +932,7 @@
         </div>
 
         <p id="certAchievementDesc" class="text-xs sm:text-sm font-bold text-purple-900 max-w-lg mx-auto leading-relaxed">
-          For successfully mastering the English skills (Listen & Spell, Reading, and Grammar) in Impact Curriculum.
+          For demonstrating consistent growth and mastering Listen &amp; Spell, Reading Comprehension, and Grammar across the curriculum level, advancing to the next level.
         </p>
 
         <div class="grid grid-cols-3 gap-2 max-w-md mx-auto text-center pt-1">
@@ -954,20 +941,26 @@
             <p id="certBookName" class="text-xs font-black text-purple-950">Impact 1</p>
           </div>
           <div class="bg-white/90 border border-amber-300 rounded-xl p-2">
-            <p class="text-[10px] font-extrabold text-purple-600">Level Achieved</p>
+            <p class="text-[10px] font-extrabold text-purple-600">Completed Level</p>
             <p id="certLevelName" class="text-xs font-black text-indigo-900">A1 (Beginner)</p>
           </div>
           <div class="bg-white/90 border border-amber-300 rounded-xl p-2">
-            <p class="text-[10px] font-extrabold text-purple-600">Date</p>
-            <p id="certDateText" class="text-xs font-black text-purple-950">2026</p>
+            <p class="text-[10px] font-extrabold text-purple-600">Next Level</p>
+            <p id="certNextLevelName" class="text-xs font-black text-emerald-700">A2 (Elementary)</p>
           </div>
+        </div>
+
+        <div class="text-center">
+          <span class="inline-block bg-amber-50 border border-amber-200 text-purple-900 text-[11px] font-extrabold px-3 py-1 rounded-full">
+            Awarded on: <span id="certDateText">2026</span>
+          </span>
         </div>
 
         <!-- Signatures & Creator Margin -->
         <div class="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-amber-200 text-xs">
           <div class="text-left">
             <p class="font-chunky font-bold text-purple-950 text-sm" id="certTeacherSignature">T. Hameeda BuSakhar</p>
-            <p class="text-[10px] font-extrabold text-purple-600">Class Teacher Signature (معلم الصف)</p>
+            <p class="text-[10px] font-extrabold text-purple-600">Class Teacher</p>
           </div>
           <div class="text-right">
             <p class="text-[10px] font-black text-amber-800">Nexly Platform • Created by T. Hameeda BuSakhar</p>
@@ -978,13 +971,13 @@
 
       <div class="flex flex-wrap items-center justify-center gap-2.5">
         <button type="button" onclick="window.print()" class="btn-3d btn-3d-amber px-5 py-3 rounded-2xl text-xs sm:text-sm font-black">
-          🖨️ طباعة / حفظ الشهادة (PDF)
+          🖨️ Print / Save Certificate (PDF)
         </button>
         <button type="button" id="certNextLevelBtn" onclick="window.advanceToNextLevelFromCertificate()" class="btn-3d btn-3d-green px-5 py-3 rounded-2xl text-xs sm:text-sm font-black">
-          🚀 الانتقال للمستوى التالي
+          🚀 Advance to Next Level
         </button>
         <button type="button" onclick="window.closeCertificateModal()" class="btn-3d btn-3d-slate px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold">
-          إغلاق
+          Close
         </button>
       </div>
     </div>
@@ -1695,8 +1688,16 @@
       AppState.placementInitialLevel = null;
       AppState.placementScores = null;
       AppState.growthHistory = [];
+      AppState.placementSession = null;
+      AppState.currentQuestion = null;
+      AppState.activeOptions = [];
+      AppState.activeCorrectIndex = 0;
+      AppState.typedInput = "";
+      AppState.selectedOptionIndex = null;
+      AppState.answeredCurrent = false;
     }
 
+    var SKILL_MASTERY_THRESHOLD = 15;
     var AppState = {
       isAuthenticated: false,
       user: null,
@@ -1713,6 +1714,7 @@
       batchStep: createEmptyProgressMap(),
       skillFinished: createEmptyBooleanMap(),
       activeBatches: createEmptyBatchMap(),
+      seenQuestionIds: {},
       earnedCertificates: {},
       placementCompleted: false,
       placementInitialLevel: null,
@@ -2219,13 +2221,177 @@
     }
 
     /* ========================================================
-       7. CURRICULUM, LEVELS, SKILLS & QUESTION ENGINE
+       7. CURRICULUM, LEVELS, SKILLS & ENDLESS NON-REPEATING ENGINE
        ======================================================== */
     function getSkillTargetForCurrentUser(book, level, skill) {
       if (AppState.user && AppState.user.practiceMode === 'challenge' && AppState.user.challengeTargets) {
         return AppState.user.challengeTargets[skill] || 0;
       }
-      return 10;
+      return SKILL_MASTERY_THRESHOLD;
+    }
+
+    function getSeenKeyPrefix(book, lvl, sk) {
+      return book + "_" + lvl + "_" + sk;
+    }
+
+    function markQuestionAsSeen(book, lvl, sk, qId) {
+      if (!qId) return;
+      if (!AppState.seenQuestionIds || typeof AppState.seenQuestionIds !== 'object') {
+        AppState.seenQuestionIds = {};
+      }
+      var prefix = getSeenKeyPrefix(book, lvl, sk);
+      if (!Array.isArray(AppState.seenQuestionIds[prefix])) {
+        AppState.seenQuestionIds[prefix] = [];
+      }
+      if (AppState.seenQuestionIds[prefix].indexOf(qId) === -1) {
+        AppState.seenQuestionIds[prefix].push(qId);
+      }
+    }
+
+    function buildEndlessCurriculumQuestions(book, lvl, sk, allowedUnits, countNeeded) {
+      var rawPool = (QUESTION_BANK[book] && QUESTION_BANK[book][lvl] && QUESTION_BANK[book][lvl][sk]) || [];
+      var fallbackPool = (QUESTION_BANK[book] && QUESTION_BANK[book].A1 && QUESTION_BANK[book].A1[sk]) || STARTER_A0_BANK[sk] || [];
+      var baseItems = rawPool.length ? rawPool.slice() : fallbackPool.slice();
+
+      var filtered = baseItems.filter(function(item) {
+        return allowedUnits.indexOf(item.unit || 1) !== -1;
+      });
+      if (filtered.length === 0) filtered = baseItems.slice();
+
+      var seenPrefix = getSeenKeyPrefix(book, lvl, sk);
+      var seenList = (AppState.seenQuestionIds && Array.isArray(AppState.seenQuestionIds[seenPrefix]))
+        ? AppState.seenQuestionIds[seenPrefix]
+        : [];
+
+      var candidates = [];
+
+      // 1. Direct unseen items from the selected level & units
+      filtered.forEach(function(item) {
+        if (seenList.indexOf(item.id) === -1) {
+          candidates.push(Object.assign({}, item, { _attemptStage: 0, _deferredReturnAdded: false }));
+        }
+      });
+
+      // 2. Synthesize fresh non-repeating curriculum variants from filtered items (listening meaning/letters, reading inference, grammar structure)
+      filtered.forEach(function(item, idx) {
+        if (candidates.length >= countNeeded + 12) return;
+        if (sk === 'listen' && item.word) {
+          var vMeaningId = item.id + "_v_meaning_" + lvl;
+          if (seenList.indexOf(vMeaningId) === -1) {
+            var otherWords = filtered.filter(function(other) { return other.word && other.word !== item.word; });
+            var d1 = (otherWords[0] && otherWords[0].hint) || "An unrelated object or action";
+            var d2 = (otherWords[1] && otherWords[1].hint) || "A different place or time";
+            var d3 = (otherWords[2] && otherWords[2].hint) || "Another type of activity";
+            candidates.push({
+              id: vMeaningId,
+              unit: item.unit || 1,
+              word: item.word,
+              iconName: item.iconName || "story",
+              question: "🎧 Listen & choose the correct meaning for the word you hear:",
+              options: [item.hint || ("The word '" + item.word + "'"), d1, d2, d3],
+              correct: 0,
+              _attemptStage: 0,
+              _deferredReturnAdded: false
+            });
+          }
+          var vClozeId = item.id + "_v_cloze_" + lvl;
+          if (seenList.indexOf(vClozeId) === -1 && item.word.length >= 3) {
+            var w = item.word.toLowerCase();
+            var pattern = w.split('').map(function(ch, cIdx) {
+              return (cIdx === 0 || cIdx === w.length - 1) ? ch : '_';
+            }).join(' ');
+            var wAlt1 = w.split('').reverse().join('');
+            var wAlt2 = (otherWords[0] && otherWords[0].word) || (w + "s");
+            var wAlt3 = (otherWords[1] && otherWords[1].word) || ("un" + w);
+            candidates.push({
+              id: vClozeId,
+              unit: item.unit || 1,
+              word: item.word,
+              iconName: item.iconName || "story",
+              question: "🎧 Listen carefully and select the matching word (" + pattern + "):",
+              options: [w, wAlt1, wAlt2, wAlt3],
+              correct: 0,
+              _attemptStage: 0,
+              _deferredReturnAdded: false
+            });
+          }
+        } else if (sk === 'reading' && item.story) {
+          var vTrueId = item.id + "_v_tf_" + lvl;
+          if (seenList.indexOf(vTrueId) === -1) {
+            var rightAns = (item.options && item.options[item.correct || 0]) || "";
+            var wrongAns = (item.options || []).find(function(o, oIdx) { return oIdx !== (item.correct || 0); }) || "Not mentioned";
+            var isTrueStmt = (idx % 2 === 0);
+            candidates.push({
+              id: vTrueId,
+              unit: item.unit || 1,
+              title: item.title || "Reading Passage",
+              story: item.story,
+              iconName: item.iconName || "story",
+              question: "📖 True or False based on the passage: \"" + rightAns + "\" is " + (isTrueStmt ? "accurate" : ("replaced by " + wrongAns)) + ".",
+              options: ["True", "False"],
+              correct: isTrueStmt ? 0 : 1,
+              _attemptStage: 0,
+              _deferredReturnAdded: false
+            });
+          }
+        } else if (sk === 'grammar' && item.question) {
+          var vSentId = item.id + "_v_sent_" + lvl;
+          if (seenList.indexOf(vSentId) === -1) {
+            var gRight = (item.options && item.options[item.correct || 0]) || "";
+            var gWrongList = (item.options || []).filter(function(_, oIdx) { return oIdx !== (item.correct || 0); });
+            var sentRight = item.question.replace("___", gRight);
+            var sentWrong1 = item.question.replace("___", gWrongList[0] || "be");
+            var sentWrong2 = item.question.replace("___", gWrongList[1] || "being");
+            var sentWrong3 = item.question.replace("___", gWrongList[2] || "been");
+            candidates.push({
+              id: vSentId,
+              unit: item.unit || 1,
+              iconName: item.iconName || "grammar",
+              question: "🧩 Choose the grammatically correct sentence for this curriculum rule:",
+              options: [sentRight, sentWrong1, sentWrong2, sentWrong3],
+              correct: 0,
+              _attemptStage: 0,
+              _deferredReturnAdded: false
+            });
+          }
+        }
+      });
+
+      // 3. Pull extra unseen items from adjacent curriculum levels in the same book & units
+      LEVEL_ORDER.forEach(function(otherLvl) {
+        if (otherLvl === lvl || candidates.length >= countNeeded + 10) return;
+        var extraPool = (QUESTION_BANK[book] && QUESTION_BANK[book][otherLvl] && QUESTION_BANK[book][otherLvl][sk]) || [];
+        extraPool.forEach(function(ex) {
+          var exId = ex.id + "_from_" + lvl;
+          if (seenList.indexOf(exId) === -1 && allowedUnits.indexOf(ex.unit || 1) !== -1) {
+            candidates.push(Object.assign({}, ex, {
+              id: exId,
+              _attemptStage: 0,
+              _deferredReturnAdded: false
+            }));
+          }
+        });
+      });
+
+      // Shuffle candidates so each session feels fresh and non-repetitive
+      for (var sIdx = candidates.length - 1; sIdx > 0; sIdx--) {
+        var rIdx = Math.floor(Math.random() * (sIdx + 1));
+        var tmpQ = candidates[sIdx];
+        candidates[sIdx] = candidates[rIdx];
+        candidates[rIdx] = tmpQ;
+      }
+
+      // If all items in this bucket have been seen before, start a clean fresh cycle for endless practice
+      if (candidates.length === 0) {
+        AppState.seenQuestionIds[seenPrefix] = [];
+        return buildEndlessCurriculumQuestions(book, lvl, sk, allowedUnits, countNeeded);
+      }
+
+      var result = [];
+      for (var c = 0; c < Math.min(countNeeded, candidates.length); c++) {
+        result.push(candidates[c]);
+      }
+      return result;
     }
 
     function updateTopMetrics() {
@@ -2245,11 +2411,12 @@
       SKILL_ORDER.forEach(function(sk) {
         var solved = (AppState.completedCounts[book] && AppState.completedCounts[book][lvl] && AppState.completedCounts[book][lvl][sk]) || 0;
         var target = getSkillTargetForCurrentUser(book, lvl, sk);
+        var displaySolved = isChallenge ? Math.min(solved, target) : solved;
         totalScore += Math.min(solved, target);
         totalTarget += target;
         var badgeEl = document.getElementById('skillProg-' + sk);
         if (badgeEl) {
-          badgeEl.innerText = isChallenge ? (Math.min(solved, target) + '/' + target) : (solved + ' ✓');
+          badgeEl.innerText = displaySolved + '/' + target;
         }
       });
 
@@ -2258,7 +2425,7 @@
         if (isChallenge) {
           masteryEl.innerText = "🎯 Challenge Score: " + totalScore + " / " + totalTarget;
         } else {
-          masteryEl.innerText = "♾️ Unlimited • " + totalScore + " Solved";
+          masteryEl.innerText = "♾️ Endless Curriculum • " + totalScore + " / " + totalTarget;
         }
       }
 
@@ -2377,42 +2544,13 @@
       var lvl = AppState.currentLevel;
       var sk = AppState.currentSkill;
       var isChallenge = (AppState.user && AppState.user.practiceMode === 'challenge');
-      var targetCount = isChallenge ? (getSkillTargetForCurrentUser(book, lvl, sk) || 10) : 10;
+      var targetCount = isChallenge ? (getSkillTargetForCurrentUser(book, lvl, sk) || 10) : SKILL_MASTERY_THRESHOLD;
 
       var existing = (AppState.activeBatches[book] && AppState.activeBatches[book][lvl] && AppState.activeBatches[book][lvl][sk]) || [];
       if (existing.length > 0) return existing;
 
-      var rawPool = (QUESTION_BANK[book] && QUESTION_BANK[book][lvl] && QUESTION_BANK[book][lvl][sk]) || [];
       var allowedUnits = (AppState.user && AppState.user.lockedUnits && lvl !== "A0") ? normalizeUnitsList(AppState.user.lockedUnits) : [1, 2, 3, 4, 5, 6, 7, 8];
-      var filtered = rawPool.filter(function(item) {
-        return allowedUnits.indexOf(item.unit || 1) !== -1;
-      });
-      if (filtered.length === 0) filtered = rawPool.slice();
-
-      // Deduplicate by question ID so no question is ever repeated
-      var uniqueMap = {};
-      var uniquePool = [];
-      filtered.forEach(function(item) {
-        if (item && item.id && !uniqueMap[item.id]) {
-          uniqueMap[item.id] = true;
-          uniquePool.push(item);
-        }
-      });
-
-      var shuffled = uniquePool.slice();
-      for (var i = shuffled.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = shuffled[i];
-        shuffled[i] = shuffled[j];
-        shuffled[j] = tmp;
-      }
-
-      // Never duplicate questions beyond the unique pool length
-      var actualCount = Math.min(targetCount, shuffled.length);
-      var batch = [];
-      for (var k = 0; k < actualCount; k++) {
-        batch.push(Object.assign({}, shuffled[k], { _attemptStage: 0, _deferredReturnAdded: false }));
-      }
+      var batch = buildEndlessCurriculumQuestions(book, lvl, sk, allowedUnits, targetCount);
       AppState.activeBatches[book][lvl][sk] = batch;
       return batch;
     }
@@ -2530,6 +2668,7 @@
       var q = batch[step];
       var attemptStage = q._attemptStage || 0;
       AppState.currentQuestion = q;
+      markQuestionAsSeen(book, lvl, sk, q.id);
       AppState.typedInput = "";
       AppState.selectedOptionIndex = null;
       AppState.answeredCurrent = false;
@@ -2797,15 +2936,16 @@
       var book = AppState.currentBook;
       var lvl = AppState.currentLevel;
       var sk = AppState.currentSkill;
-      var target = getSkillTargetForCurrentUser(book, lvl, sk) || 10;
+      var target = getSkillTargetForCurrentUser(book, lvl, sk) || SKILL_MASTERY_THRESHOLD;
       var solved = Math.min(AppState.completedCounts[book][lvl][sk] || 0, target);
-      var passed = (solved >= Math.ceil(target * 0.6));
+      var requiredToPass = Math.max(1, Math.ceil(target * 0.7));
+      var passed = (solved >= requiredToPass);
 
       var isChallenge = (AppState.user && AppState.user.practiceMode === 'challenge');
       var allSkillsDone = SKILL_ORDER.every(function(s) {
         var t = getSkillTargetForCurrentUser(book, lvl, s);
         if (t === 0) return true;
-        return (AppState.completedCounts[book][lvl][s] || 0) >= Math.ceil(t * 0.6);
+        return (AppState.completedCounts[book][lvl][s] || 0) >= Math.max(1, Math.ceil(t * 0.7));
       });
 
       document.getElementById('skillSummaryScorePill').innerText = "Result: " + solved + " / " + target;
@@ -2815,23 +2955,23 @@
         launchCelebrationConfetti();
         document.getElementById('skillSummaryEmoji').innerText = allSkillsDone ? "🏆" : "🎉";
         document.getElementById('skillSummaryHeading').innerText = allSkillsDone
-          ? ("مبارك! أتممت جميع مهارات " + getLevelDisplayName(lvl))
-          : "أحسنت! اجتزت هذه المهارة بنجاح";
+          ? ("مبارك! أتممت جميع مهارات " + getLevelDisplayName(lvl) + " وتطور مستواك")
+          : "أحسنت! أتممت هذه المجموعة من الأسئلة بنجاح";
         document.getElementById('skillSummaryMessage').innerText = allSkillsDone
-          ? "أداء متفوق ومبهر! اضغط بالأسفل لاستلام شهادة الإنجاز الرسمية والانتقال للمستوى التالي."
-          : "عمل رائع ومستوى متميز! انتقل الآن إلى المهارة التالية لمواصلة التقدم.";
+          ? "أداء متميز وتطور واضح في المهارات الثلاث! استلم الآن شهادتك باللغة الإنجليزية للانتقال إلى المستوى التالي."
+          : "إنجاز رائع! انتقل إلى المهارة التالية أو واصل التدريب بأسئلة منهجية جديدة دون تكرار.";
         document.getElementById('skillSummaryPrimaryBtn').innerText = allSkillsDone
-          ? "🏅 استلام الشهادة الرسمية"
+          ? "🏅 View English Certificate & Advance"
           : "🚀 الانتقال للمهارة التالية";
       } else {
         playGentleTryAgainTone();
         document.getElementById('skillSummaryEmoji').innerText = "💪";
-        document.getElementById('skillSummaryHeading').innerText = "محاولة جيدة — استمر في التعلم!";
+        document.getElementById('skillSummaryHeading').innerText = "محاولة جيدة — واصل التدريب لتأكيد التطور!";
         document.getElementById('skillSummaryMessage').innerText =
-          "أنت تتحسن مع كل محاولة! أعد التدريب بأسئلة جديدة لترفع نتيجتك وتنتقل للمرحلة التالية بكل ثقة.";
+          "لضمان انتقالك للمستوى الأعلى بثقة، نحتاج منك إتقان " + requiredToPass + " من " + target + " أسئلة على الأقل. سنقدم لك دفعة جديدة من أسئلة المنهج!";
         document.getElementById('skillSummaryPrimaryBtn').innerText = isChallenge
           ? "🔄 إعادة المحاولة لتحقيق شهادة التحدي"
-          : "➡️ متابعة للمهارة التالية";
+          : "🔄 متابعة التدريب بأسئلة جديدة";
       }
 
       document.getElementById('skillSummaryModal').classList.remove('hidden');
@@ -2844,7 +2984,7 @@
       var allSkillsDone = SKILL_ORDER.every(function(s) {
         var t = getSkillTargetForCurrentUser(book, lvl, s);
         if (t === 0) return true;
-        return (AppState.completedCounts[book][lvl][s] || 0) >= Math.ceil(t * 0.6);
+        return (AppState.completedCounts[book][lvl][s] || 0) >= Math.max(1, Math.ceil(t * 0.7));
       });
 
       if (allSkillsDone) {
@@ -2856,6 +2996,81 @@
       var nextSkill = SKILL_ORDER[(curIdx + 1) % SKILL_ORDER.length];
       switchSkillTabUI(nextSkill);
       AppState.activeBatches[book][lvl][nextSkill] = [];
+      loadCurrentExercise();
+    };
+
+    window.retryCurrentSkillFreshBatch = function() {
+      document.getElementById('skillSummaryModal').classList.add('hidden');
+      var book = AppState.currentBook;
+      var lvl = AppState.currentLevel;
+      var sk = AppState.currentSkill;
+      AppState.activeBatches[book][lvl][sk] = [];
+      AppState.batchStep[book][lvl][sk] = 0;
+      loadCurrentExercise();
+    };
+
+    function openOfficialCertificateForStudent(book, lvl) {
+      var certKey = book + "_" + lvl;
+      AppState.earnedCertificates[certKey] = true;
+      var lvlIdx = LEVEL_ORDER.indexOf(lvl);
+      var nextLvl = (lvlIdx >= 0 && lvlIdx < LEVEL_ORDER.length - 1) ? LEVEL_ORDER[lvlIdx + 1] : "B2 (Mastered)";
+
+      AppState.growthHistory.push({
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        level: lvl,
+        xp: AppState.xp,
+        note: "Certified " + lvl
+      });
+      saveCurrentStudentProgress();
+      updateEnrolledStudentScore();
+
+      document.getElementById('certStudentName').innerText = (AppState.user && AppState.user.name) || "Student";
+      document.getElementById('certStudentClass').innerText = (AppState.user && AppState.user.gradeClass) || "Class";
+      document.getElementById('certBookName').innerText = getBookDisplayName(book);
+      document.getElementById('certLevelName').innerText = getLevelDisplayName(lvl);
+      document.getElementById('certNextLevelName').innerText = nextLvl === "B2 (Mastered)" ? "Highest Level Reached" : getLevelDisplayName(nextLvl);
+      document.getElementById('certAchievementDesc').innerText =
+        "For successfully completing the required curriculum exercises and demonstrating measurable progress in Listen & Spell, Reading, and Grammar at " +
+        getLevelDisplayName(lvl) + " (" + getBookDisplayName(book) + ").";
+      document.getElementById('certDateText').innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('certTeacherSignature').innerText = (AppState.user && AppState.user.teacherName) || "T. Hameeda BuSakhar";
+
+      var nextBtn = document.getElementById('certNextLevelBtn');
+      if (lvl === "B2") {
+        nextBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+      }
+
+      playApplauseAndFanfare();
+      launchCelebrationConfetti();
+      document.getElementById('certificateModal').classList.remove('hidden');
+    }
+
+    window.advanceToNextLevelFromCertificate = function() {
+      document.getElementById('certificateModal').classList.add('hidden');
+      var book = AppState.currentBook;
+      var idx = LEVEL_ORDER.indexOf(AppState.currentLevel);
+      var nextLvl = (idx >= 0 && idx < LEVEL_ORDER.length - 1) ? LEVEL_ORDER[idx + 1] : "B2";
+
+      // Reset progress counters for the fresh higher level so the student works through the new level
+      SKILL_ORDER.forEach(function(sk) {
+        AppState.completedCounts[book][nextLvl][sk] = 0;
+        AppState.attemptedCounts[book][nextLvl][sk] = 0;
+        AppState.batchStep[book][nextLvl][sk] = 0;
+        AppState.activeBatches[book][nextLvl][sk] = [];
+        AppState.skillFinished[book][nextLvl][sk] = false;
+      });
+
+      if (AppState.user && AppState.user.entryMode === 'code' && AppState.user.practiceMode !== 'challenge') {
+        AppState.user.lockedLevel = nextLvl;
+      }
+      applyActiveBookAndLevelUI(book, nextLvl);
+      switchSkillTabUI('listen');
+      updateTopMetrics();
+      saveCurrentStudentProgress();
+      updateEnrolledStudentScore();
+      showToast("🎉 مبروك! تم اجتياز المستوى والانتقال تلقائياً إلى " + getLevelDisplayName(nextLvl));
       loadCurrentExercise();
     };
 
@@ -3223,12 +3438,17 @@
             challengeTargets: null
           });
           AppState.currentBook = chosenBook;
-          showToast("🔄 مرحباً بعودتك يا " + nameVal + "! تمت استعادة نقاطك ومستواك.");
+          if (!AppState.placementCompleted) {
+            needsPlacementTest = true;
+          } else {
+            showToast("🔄 مرحباً بعودتك يا " + nameVal + "! تمت استعادة نقاطك ومستواك.");
+          }
         } else {
           resetStudentFreshSessionState();
           AppState.currentBook = chosenBook;
-          AppState.currentLevel = "A1";
+          AppState.currentLevel = "A0";
           AppState.currentSkill = "listen";
+          needsPlacementTest = true;
         }
       }
 
@@ -3809,8 +4029,11 @@
       var ws = getActiveTeacherWorkspace();
       document.getElementById('certStudentName').innerText = "Sample Student Name";
       document.getElementById('certStudentClass').innerText = "Grade 8 • Section 1";
-      document.getElementById('certBookName').innerText = "Impact 3 (Bahrain)";
+      document.getElementById('certBookName').innerText = "Impact 3";
       document.getElementById('certLevelName').innerText = "B1 (Intermediate)";
+      document.getElementById('certNextLevelName').innerText = "B2 (Advanced)";
+      document.getElementById('certAchievementDesc').innerText =
+        "For successfully completing the required curriculum exercises and demonstrating measurable progress in Listen & Spell, Reading, and Grammar at B1 (Intermediate) (Impact 3).";
       document.getElementById('certDateText').innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
       document.getElementById('certTeacherSignature').innerText = (ws && ws.name) ? ws.name : "T. Hameeda BuSakhar";
       document.getElementById('certNextLevelBtn').classList.add('hidden');
